@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="renderer" content="webkit">
+<meta http-equiv="X-UA-Compatible" content="chrome=1">
+<title>Aurum — Loan Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN SYSTEM
+═══════════════════════════════════════════ */
+:root {
+  /* Core palette — warm ivory-gold world */
+  --bg-from:       #e8e0d8;
+  --bg-mid:        #ddd5c8;
+  --bg-to:         #cfc5b8;
+
+  /* Glass layers */
+  --glass-white:   rgba(255,255,255,0.62);
+  --glass-white2:  rgba(255,255,255,0.42);
+  --glass-white3:  rgba(255,255,255,0.22);
+  --glass-border:  rgba(255,255,255,0.75);
+  --glass-border2: rgba(255,255,255,0.45);
+  --glass-shadow:  0 8px 32px rgba(120,90,50,0.12), 0 2px 8px rgba(120,90,50,0.08);
+  --glass-shadow2: 0 20px 60px rgba(100,70,30,0.18), 0 4px 16px rgba(100,70,30,0.1);
+
+  /* Typography */
+  --ink:           #1c1410;
+  --ink2:          #3d2f22;
+  --ink3:          #7a6555;
+  --ink4:          #a8947f;
+
+  /* Accent — deep amber / saffron finance */
+  --amber:         #c47d2a;
+  --amber2:        #e8961f;
+  --amber-glow:    rgba(196,125,42,0.25);
+  --amber-soft:    rgba(196,125,42,0.10);
+
+  /* Status */
+  --jade:          #1a7a50;
+  --jade-soft:     rgba(26,122,80,0.10);
+  --jade-border:   rgba(26,122,80,0.25);
+  --crimson:       #b82828;
+  --crimson-soft:  rgba(184,40,40,0.10);
+  --crimson-border:rgba(184,40,40,0.25);
+  --saffron:       #c47d2a;
+  --saffron-soft:  rgba(196,125,42,0.10);
+  --saffron-border:rgba(196,125,42,0.25);
+  --cobalt:        #1a4fa8;
+  --cobalt-soft:   rgba(26,79,168,0.10);
+  --cobalt-border: rgba(26,79,168,0.25);
+
+  --radius:        16px;
+  --radius-sm:     10px;
+  --radius-lg:     22px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body { height:100%; overflow:hidden; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  color: var(--ink);
+  /* Static multi-stop radial gradient — GPU friendly, zero animation */
+  background:
+    radial-gradient(ellipse 80% 55% at 8% 8%,   rgba(255,215,100,0.32) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 65% at 92% 18%,  rgba(255,248,225,0.42) 0%, transparent 50%),
+    radial-gradient(ellipse 65% 45% at 48% 92%,  rgba(195,165,115,0.28) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 40% at 75% 65%,  rgba(240,220,170,0.22) 0%, transparent 50%),
+    linear-gradient(145deg, #ede8e0 0%, #ddd4c2 45%, #cfc0aa 100%);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* orb scene removed — caused lag */
+.bg-scene { display:none; }
+
+/* Fine static grid */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(100,70,30,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100,70,30,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ── LAYOUT ── */
+.shell {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  z-index: 1;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255,255,255,0.38);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  border-right: 1px solid var(--glass-border);
+  box-shadow: 4px 0 24px rgba(120,90,50,0.08);
+  overflow: hidden;
+  contain: layout style;
+  transform: translateZ(0);
+}
+
+.sidebar-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0;
+}
+
+/* Logo */
+.logo-area {
+  padding: 26px 22px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.5);
+  position: relative;
+}
+
+.logo-coin {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, #e8a020, #c47d2a);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 4px 16px rgba(196,125,42,0.4), inset 0 1px 0 rgba(255,255,255,0.3);
+  margin-bottom: 10px;
+}
+
+.logo-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+.logo-name em { font-style: italic; color: var(--amber); }
+.logo-tag {
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin-top: 3px;
+}
+
+/* Nav */
+.nav-scroll { flex:1; overflow-y:auto; padding: 14px 12px; }
+.nav-scroll::-webkit-scrollbar { display:none; }
+
+.nav-section {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--ink4);
+  padding: 14px 10px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink3);
+  transition: background 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  margin-bottom: 2px;
+  position: relative;
+  border: 1px solid transparent;
+}
+
+.nav-item:hover {
+  background: rgba(255,255,255,0.5);
+  color: var(--ink);
+  border-color: rgba(255,255,255,0.7);
+  box-shadow: 0 2px 8px rgba(120,90,50,0.08);
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg,rgba(255,255,255,0.75),rgba(255,255,255,0.55));
+  color: var(--amber);
+  border-color: rgba(255,255,255,0.85);
+  box-shadow: 0 4px 14px rgba(196,125,42,0.18), inset 0 1px 0 rgba(255,255,255,0.9);
+  font-weight: 600;
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 3px; height: 18px;
+  background: linear-gradient(180deg, var(--amber), var(--amber2));
+  border-radius: 0 3px 3px 0;
+}
+
+.nav-icon { font-size: 14px; width: 18px; text-align:center; }
+
+.nav-pill {
+  margin-left: auto;
+  background: var(--crimson-soft);
+  color: var(--crimson);
+  border: 1px solid var(--crimson-border);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+  display: none;
+}
+
+.sidebar-foot {
+  padding: 14px 14px 16px;
+  border-top: 1px solid rgba(255,255,255,0.5);
+}
+
+.api-widget {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: rgba(255,255,255,0.4);
+  border: 1px solid rgba(255,255,255,0.6);
+  border-radius: 9px;
+  padding: 9px 12px;
+  backdrop-filter: blur(10px);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink3);
+}
+
+.dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.dot-on  { background: #2ecc71; box-shadow: 0 0 0 3px rgba(46,204,113,0.25); animation: blink 2.5s infinite; }
+.dot-off { background: var(--crimson); }
+@keyframes blink { 0%,100%{box-shadow:0 0 0 3px rgba(46,204,113,0.25)} 50%{box-shadow:0 0 0 6px rgba(46,204,113,0.08)} }
+
+/* ── MAIN ── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* Topbar */
+.topbar {
+  height: 60px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  background: rgba(255,255,255,0.35);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  border-bottom: 1px solid rgba(255,255,255,0.55);
+  box-shadow: 0 2px 12px rgba(120,90,50,0.07);
+  gap: 14px;
+  position: relative;
+  z-index: 10;
+}
+
+.page-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: 0.3px;
+}
+
+.topbar-end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.oracle-chip {
+  display: flex; align-items:center; gap:6px;
+  background: rgba(255,255,255,0.55);
+  border: 1px solid rgba(255,255,255,0.8);
+  backdrop-filter: blur(12px);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--cobalt);
+  letter-spacing: 0.3px;
+}
+
+.clock-chip {
+  background: rgba(255,255,255,0.45);
+  border: 1px solid rgba(255,255,255,0.65);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink3);
+}
+
+/* Scroll area */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 24px 28px 32px;
+  /* GPU-composited scroll layer */
+  transform: translateZ(0);
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  overscroll-behavior: contain;
+  contain: strict;
+}
+.scroll-area::-webkit-scrollbar { width: 5px; }
+.scroll-area::-webkit-scrollbar-track { background: transparent; }
+.scroll-area::-webkit-scrollbar-thumb { background: rgba(120,90,50,0.2); border-radius:3px; }
+
+/* Content pages */
+.page { display:none; animation: pageIn 0.2s ease; contain: layout style; }
+.page.active { display:block; }
+@keyframes pageIn { from{opacity:0} to{opacity:1} }
+
+/* ── GLASS CARD ── */
+.glass {
+  background: var(--glass-white);
+  backdrop-filter: blur(12px) saturate(1.3);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow);
+  position: relative;
+  overflow: hidden;
+  contain: layout style;
+  transform: translateZ(0);
+}
+
+.glass::before {
+  content: '';
+  position: absolute;
+  top:0; left:0; right:0;
+  height: 1px;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,0.9),transparent);
+}
+
+.glass-deep {
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid var(--glass-border2);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow2);
+  contain: layout style;
+}
+
+.glass-inner {
+  background: rgba(255,255,255,0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.65);
+  border-radius: var(--radius-sm);
+}
+
+.card-pad { padding: 22px; }
+.card-pad-sm { padding: 16px 18px; }
+
+.card-hd {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 16px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.55);
+  display: flex; align-items:center; gap:8px;
+}
+
+/* ── STAT CARDS ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.stat-glass {
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(12px) saturate(1.3);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+  box-shadow: var(--glass-shadow);
+  contain: layout style;
+  transform: translateZ(0);
+}
+
+.stat-glass:hover {
+  box-shadow: 0 12px 36px rgba(120,90,50,0.16), 0 4px 12px rgba(120,90,50,0.10);
+}
+
+.stat-glass::before {
+  content:'';
+  position:absolute; top:0;left:0;right:0;
+  height:3px;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.sc-amber::before  { background:linear-gradient(90deg,#e8961f,#c47d2a); }
+.sc-jade::before   { background:linear-gradient(90deg,#1a7a50,#2db37a); }
+.sc-crimson::before{ background:linear-gradient(90deg,#b82828,#e04040); }
+.sc-cobalt::before { background:linear-gradient(90deg,#1a4fa8,#2d6fd4); }
+
+.stat-glyph {
+  width: 38px; height: 38px;
+  border-radius: 10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size: 16px;
+  margin-bottom: 14px;
+  backdrop-filter: blur(8px);
+}
+.glyph-amber  { background:rgba(196,125,42,0.15); border:1px solid rgba(196,125,42,0.25); }
+.glyph-jade   { background:rgba(26,122,80,0.12);  border:1px solid rgba(26,122,80,0.22); }
+.glyph-crimson{ background:rgba(184,40,40,0.12);  border:1px solid rgba(184,40,40,0.22); }
+.glyph-cobalt { background:rgba(26,79,168,0.12);  border:1px solid rgba(26,79,168,0.22); }
+
+.stat-label {
+  font-size: 10px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--ink4);
+}
+.stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px; font-weight: 700;
+  color: var(--ink);
+  line-height: 1;
+  margin: 5px 0 5px;
+}
+.stat-sub { font-size: 11px; color: var(--ink4); font-weight:500; }
+
+/* ── TABLES ── */
+.t-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,0.6); }
+.t-scroll {
+  max-height: 400px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.t-scroll::-webkit-scrollbar { width:4px; }
+.t-scroll::-webkit-scrollbar-thumb { background:rgba(120,90,50,0.2); border-radius:2px; }
+
+table { width:100%; border-collapse:collapse; font-size:13px; }
+
+thead th {
+  background: rgba(255,255,255,0.55);
+  padding: 11px 15px;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--ink4);
+  border-bottom: 1px solid rgba(255,255,255,0.6);
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.4);
+  transition: background 0.1s;
+  will-change: auto;
+}
+tbody tr:last-child { border-bottom:none; }
+tbody tr:hover { background: rgba(255,255,255,0.38); }
+
+td {
+  padding: 12px 15px;
+  color: var(--ink3);
+  vertical-align: middle;
+}
+td .pr { color:var(--ink); font-weight:600; font-size:13px; }
+td .sb { font-size:11px; color:var(--ink4); margin-top:1px; }
+td .mn { font-family:'Courier New',monospace; font-size:11.5px; color:var(--ink3); }
+
+/* ── BADGES ── */
+.badge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size:10.5px; font-weight:600;
+  letter-spacing:.3px; text-transform:uppercase;
+  backdrop-filter: blur(8px);
+}
+.b-active  { background:var(--jade-soft); color:var(--jade); border:1px solid var(--jade-border); }
+.b-closed  { background:rgba(120,90,50,0.08); color:var(--ink4); border:1px solid rgba(120,90,50,0.2); }
+.b-overdue { background:var(--crimson-soft); color:var(--crimson); border:1px solid var(--crimson-border); }
+.b-paid    { background:var(--jade-soft); color:var(--jade); border:1px solid var(--jade-border); }
+.b-pending { background:var(--saffron-soft); color:var(--saffron); border:1px solid var(--saffron-border); }
+.b-home    { background:var(--cobalt-soft); color:var(--cobalt); border:1px solid var(--cobalt-border); }
+.b-per     { background:var(--amber-soft); color:var(--amber); border:1px solid rgba(196,125,42,0.25); }
+.b-car     { background:rgba(180,60,20,0.08); color:#b43c14; border:1px solid rgba(180,60,20,0.2); }
+
+/* ── BUTTONS ── */
+.btn {
+  display:inline-flex; align-items:center; gap:7px;
+  padding:9px 20px;
+  border-radius: 10px;
+  font-family:'Outfit',sans-serif;
+  font-size:13px; font-weight:600;
+  cursor:pointer; border:none;
+  transition: box-shadow 0.15s, background 0.15s, transform 0.15s;
+  text-decoration:none;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg,rgba(232,150,31,0.9),rgba(196,125,42,0.85));
+  color: #fff;
+  border: 1px solid rgba(255,200,100,0.4);
+  box-shadow: 0 4px 14px rgba(196,125,42,0.3), inset 0 1px 0 rgba(255,255,255,0.25);
+}
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 8px 22px rgba(196,125,42,0.4), inset 0 1px 0 rgba(255,255,255,0.3); }
+
+.btn-glass {
+  background: rgba(255,255,255,0.55);
+  color: var(--ink);
+  border: 1px solid rgba(255,255,255,0.8);
+  box-shadow: 0 2px 8px rgba(120,90,50,0.1), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+.btn-glass:hover { background:rgba(255,255,255,0.75); transform:translateY(-1px); box-shadow:0 4px 14px rgba(120,90,50,0.15); }
+
+.btn-danger {
+  background: var(--crimson-soft);
+  color: var(--crimson);
+  border: 1px solid var(--crimson-border);
+}
+.btn-danger:hover { background:var(--crimson); color:#fff; }
+
+.btn-sm { padding:6px 13px; font-size:12px; border-radius:8px; }
+
+/* ── FORMS ── */
+.fg2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.fg3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.field { display:flex; flex-direction:column; gap:6px; }
+.field.full { grid-column:1/-1; }
+
+label {
+  font-size:10px; font-weight:700;
+  text-transform:uppercase; letter-spacing:1.5px;
+  color: var(--ink4);
+}
+
+input, select {
+  background: rgba(255,255,255,0.5);
+  border: 1.5px solid rgba(255,255,255,0.7);
+  border-radius: 9px;
+  padding: 10px 13px;
+  font-family:'Outfit',sans-serif;
+  font-size:13.5px; color:var(--ink);
+  transition: all 0.18s;
+  outline:none; width:100%;
+  backdrop-filter: blur(8px);
+}
+input:focus, select:focus {
+  border-color: rgba(196,125,42,0.6);
+  box-shadow: 0 0 0 3px rgba(196,125,42,0.12), 0 2px 8px rgba(196,125,42,0.1);
+  background: rgba(255,255,255,0.72);
+}
+input::placeholder { color:var(--ink4); font-weight:400; }
+select option { background:#fff; color:var(--ink); }
+
+/* ── DIVIDER ── */
+.divider { height:1px; background:rgba(255,255,255,0.5); margin:18px 0; }
+
+/* ── RESULT BOX ── */
+.rbox {
+  background: rgba(255,255,255,0.38);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.6);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-top:16px;
+  display:none;
+}
+.rbox.show { display:block; animation:pageIn 0.2s ease; }
+
+.rrow {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,0.4);
+  font-size:13px;
+}
+.rrow:last-child { border-bottom:none; }
+.rk { color:var(--ink4); font-weight:500; }
+.rv { color:var(--ink); font-weight:700; }
+.rv.green  { color:var(--jade); }
+.rv.red    { color:var(--crimson); }
+.rv.amber  { color:var(--amber); }
+.rv.cobalt { color:var(--cobalt); }
+
+.rtotal {
+  display:flex; justify-content:space-between; align-items:center;
+  margin-top:14px;
+  background: linear-gradient(135deg,rgba(50,30,10,0.88),rgba(80,50,15,0.82));
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(196,125,42,0.4);
+  border-radius: 12px;
+  padding: 15px 18px;
+  box-shadow: 0 6px 20px rgba(50,30,10,0.2), inset 0 1px 0 rgba(255,200,100,0.15);
+}
+.rtl { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.2px; color:rgba(255,220,150,0.7); }
+.rta { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:700; color:#f0c060; }
+
+/* ── TABS ── */
+.tabs {
+  display:flex; gap:0;
+  background: rgba(255,255,255,0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.55);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 22px;
+  width: fit-content;
+}
+.tab {
+  padding: 8px 18px;
+  font-size:12.5px; font-weight:600;
+  cursor:pointer; color:var(--ink4);
+  border-radius:9px;
+  transition: all 0.18s;
+}
+.tab:hover { color:var(--ink); }
+.tab.active {
+  background: rgba(255,255,255,0.72);
+  color:var(--amber);
+  box-shadow: 0 2px 8px rgba(120,90,50,0.12), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+/* ── ALERTS ── */
+.alert {
+  padding:11px 15px;
+  border-radius:10px;
+  font-size:12.5px; font-weight:500;
+  margin-bottom:14px;
+  display:flex; align-items:flex-start; gap:9px;
+  line-height:1.5;
+  backdrop-filter: blur(8px);
+}
+.al-warn    { background:var(--saffron-soft); border:1px solid var(--saffron-border); color:#7a4a10; }
+.al-ok      { background:var(--jade-soft); border:1px solid var(--jade-border); color:var(--jade); }
+.al-danger  { background:var(--crimson-soft); border:1px solid var(--crimson-border); color:var(--crimson); }
+.al-info    { background:var(--cobalt-soft); border:1px solid var(--cobalt-border); color:var(--cobalt); }
+
+/* ── MODAL ── */
+.overlay {
+  position:fixed; inset:0;
+  background: rgba(30,15,5,0.4);
+  backdrop-filter: blur(6px);
+  z-index:1000;
+  display:none; align-items:center; justify-content:center;
+}
+.overlay.open { display:flex; }
+
+.modal {
+  background: rgba(255,255,255,0.82);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,0.85);
+  border-radius: 20px;
+  width:580px; max-width:95vw;
+  max-height:88vh; overflow-y:auto;
+  box-shadow: 0 24px 64px rgba(60,30,0,0.22), inset 0 1px 0 rgba(255,255,255,0.95);
+  animation: modalIn 0.18s ease;
+  contain: layout style;
+}
+@keyframes modalIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+.modal-head {
+  padding:22px 24px 18px;
+  border-bottom:1px solid rgba(255,255,255,0.55);
+  display:flex; align-items:center; justify-content:space-between;
+  background: rgba(255,255,255,0.4);
+  border-radius: 20px 20px 0 0;
+}
+.modal-title { font-family:'Cormorant Garamond',serif; font-size:19px; font-weight:700; color:var(--ink); }
+.modal-x {
+  width:30px;height:30px;
+  background:rgba(255,255,255,0.6);
+  border:1px solid rgba(255,255,255,0.8);
+  border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px; cursor:pointer; color:var(--ink3);
+  transition:all .15s;
+}
+.modal-x:hover { background:var(--crimson-soft); border-color:var(--crimson-border); color:var(--crimson); }
+.modal-body { padding:22px 24px; }
+.modal-foot {
+  padding:14px 24px;
+  border-top:1px solid rgba(255,255,255,0.55);
+  display:flex; gap:10px; justify-content:flex-end;
+  background:rgba(255,255,255,0.35);
+  border-radius:0 0 20px 20px;
+}
+
+/* ── DETAIL GRID ── */
+.dgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.ditem {
+  background:rgba(255,255,255,0.45);
+  border:1px solid rgba(255,255,255,0.65);
+  border-radius:10px;
+  padding:11px 14px;
+  backdrop-filter:blur(8px);
+}
+.dlabel { font-size:10px; font-weight:700; color:var(--ink4); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+.dval   { font-size:13.5px; color:var(--ink); font-weight:600; }
+.dval.big { font-family:'Cormorant Garamond',serif; font-size:17px; font-weight:700; }
+
+/* ── PROGRESS ── */
+.pbar { height:7px; background:rgba(255,255,255,0.4); border-radius:4px; overflow:hidden; margin-top:7px; }
+.pfill { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--amber),var(--amber2)); transition:width .7s ease; }
+.pfill.jade { background:linear-gradient(90deg,var(--jade),#2db37a); }
+
+/* ── HEALTH RING ── */
+.hring { width:62px;height:62px;position:relative;flex-shrink:0; }
+.hring svg { transform:rotate(-90deg); }
+.hring .hs { position:absolute;inset:0;display:flex;align-items:center;justify-content:center; font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700; }
+
+/* ── TWO / THREE COL ── */
+.tc { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.thc { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+
+/* ── EMPTY ── */
+.empty { text-align:center; padding:48px 20px; color:var(--ink4); }
+.empty .ei { font-size:34px; opacity:0.4; margin-bottom:10px; }
+.empty p   { font-size:13px; font-weight:500; }
+
+/* ── LOADING ── */
+.loading {
+  display:flex; align-items:center; gap:6px;
+  color:var(--ink4); font-size:13px; font-weight:500;
+  padding:16px 0;
+}
+.ld { width:6px;height:6px;border-radius:50%;background:var(--amber);animation:ldp 1.2s infinite; }
+.ld:nth-child(2){animation-delay:.2s} .ld:nth-child(3){animation-delay:.4s}
+@keyframes ldp{ 0%,80%,100%{opacity:.2;transform:scale(.7)} 40%{opacity:1;transform:scale(1)} }
+
+/* ── TOAST ── */
+.toast-zone { position:fixed; bottom:22px; right:22px; z-index:9999; display:flex; flex-direction:column; gap:9px; }
+.toast {
+  background: rgba(255,255,255,0.94);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.9);
+  border-radius: 12px;
+  padding:12px 18px;
+  font-size:13px; font-weight:500;
+  min-width:270px;
+  display:flex; align-items:center; gap:10px;
+  box-shadow: 0 8px 28px rgba(80,50,20,0.15);
+  color:var(--ink);
+  animation: toastIn .18s ease;
+}
+@keyframes toastIn { from{opacity:0} to{opacity:1} }
+.toast-ok   { border-left:4px solid var(--jade); }
+.toast-err  { border-left:4px solid var(--crimson); }
+.toast-info { border-left:4px solid var(--amber); }
+
+/* ── SECTION HEADING ── */
+.sec-hd { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:22px; }
+.sec-title { font-family:'Cormorant Garamond',serif; font-size:24px; font-weight:700; color:var(--ink); }
+.sec-sub   { font-size:12px; color:var(--ink4); margin-top:3px; font-weight:500; }
+
+/* Input row */
+.irow { display:flex; gap:10px; align-items:flex-end; }
+.irow .field { flex:1; }
+
+/* Savings highlight box */
+.save-box {
+  margin-top:12px;
+  background: linear-gradient(135deg,rgba(26,122,80,0.12),rgba(45,179,122,0.08));
+  border:1px solid var(--jade-border);
+  border-radius:10px; padding:14px;
+  backdrop-filter:blur(8px);
+}
+.save-label { font-size:11px; font-weight:700; color:var(--jade); margin-bottom:4px; }
+.save-amount { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700; color:var(--jade); }
+</style>
+</head>
+<body>
+
+<!-- BG -->
+<div class="bg-scene">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="orb orb4"></div>
+  <div class="orb orb5"></div>
+</div>
+<div class="bg-grid"></div>
+
+<!-- SHELL -->
+<div class="shell">
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+      <div class="logo-area">
+        <div class="logo-coin">🏛️</div>
+        <div class="logo-name">Au<em>rum</em></div>
+        <div class="logo-tag">Loan Intelligence Platform</div>
+      </div>
+
+      <div class="nav-scroll">
+        <div class="nav-section">Overview</div>
+        <div class="nav-item active" onclick="go('dashboard')"><span class="nav-icon">⊞</span>Dashboard</div>
+
+        <div class="nav-section">Portfolio</div>
+        <div class="nav-item" onclick="go('loans')"><span class="nav-icon">📋</span>All Loans</div>
+        <div class="nav-item" onclick="go('create')"><span class="nav-icon">＋</span>New Loan</div>
+
+        <div class="nav-section">Operations</div>
+        <div class="nav-item" onclick="go('emi')"><span class="nav-icon">◎</span>EMI Calculator</div>
+        <div class="nav-item" onclick="go('foreclosure')"><span class="nav-icon">🔒</span>Foreclosure</div>
+        <div class="nav-item" onclick="go('prepayment')"><span class="nav-icon">💸</span>Prepayment</div>
+        <div class="nav-item" onclick="go('overdue')">
+          <span class="nav-icon">⚠</span>Overdue & Penalty
+          <span class="nav-pill" id="od-pill">!</span>
+        </div>
+
+        <div class="nav-section">Reports</div>
+        <div class="nav-item" onclick="go('amortization')"><span class="nav-icon">≋</span>Amortization</div>
+        <div class="nav-item" onclick="go('statements')"><span class="nav-icon">📄</span>Statements</div>
+
+        <div class="nav-section">Support</div>
+        <div class="nav-item" onclick="go('sr')">
+          <span class="nav-icon">🎫</span>Service Requests
+          <span class="nav-pill" id="sr-pill" style="display:none">!</span>
+        </div>
+        <div class="nav-item" onclick="go('offers')">
+          <span class="nav-icon">🎁</span>Loan Offers
+        </div>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="api-widget">
+          <div class="dot dot-on" id="api-dot"></div>
+          <span id="api-txt">Connecting…</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="page-title">Dashboard</div>
+      <div class="topbar-end">
+        <div class="oracle-chip">🔴 Oracle CX Ready</div>
+        <div class="clock-chip" id="clk"></div>
+      </div>
+    </div>
+
+    <div class="scroll-area">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="page active" id="p-dashboard">
+        <div class="sec-hd"><div><div class="sec-title">Portfolio Overview</div><div class="sec-sub">Live snapshot of your loan book</div></div></div>
+
+        <div class="stats-row">
+          <div class="stat-glass sc-cobalt">
+            <div class="stat-glyph glyph-cobalt">📂</div>
+            <div class="stat-label">Total Loans</div>
+            <div class="stat-num" id="ds-tot">—</div>
+            <div class="stat-sub">Registered accounts</div>
+          </div>
+          <div class="stat-glass sc-jade">
+            <div class="stat-glyph glyph-jade">✅</div>
+            <div class="stat-label">Active Accounts</div>
+            <div class="stat-num" id="ds-act">—</div>
+            <div class="stat-sub" style="color:var(--jade)">Good standing</div>
+          </div>
+          <div class="stat-glass sc-crimson">
+            <div class="stat-glyph glyph-crimson">⚠️</div>
+            <div class="stat-label">Overdue</div>
+            <div class="stat-num" id="ds-od" style="color:var(--crimson)">—</div>
+            <div class="stat-sub" style="color:var(--crimson)">Require action</div>
+          </div>
+          <div class="stat-glass sc-amber">
+            <div class="stat-glyph glyph-amber">₹</div>
+            <div class="stat-label">Total Outstanding</div>
+            <div class="stat-num" id="ds-out" style="color:var(--amber)">—</div>
+            <div class="stat-sub" style="color:var(--amber)">Principal due</div>
+          </div>
+        </div>
+
+        <div class="tc">
+          <div class="glass card-pad">
+            <div class="card-hd">📋 Loan Portfolio</div>
+            <div class="t-wrap">
+              <table>
+                <thead><tr><th>Customer</th><th>Type</th><th>Principal</th><th>Rate</th><th>Status</th><th></th></tr></thead>
+                <tbody id="dash-tb">
+                  <tr><td colspan="6"><div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div><span style="margin-left:6px">Loading…</span></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass card-pad">
+            <div class="card-hd">◎ Quick EMI Calculator</div>
+            <div class="fg2">
+              <div class="field"><label>Principal (₹)</label><input id="q-p" type="number" value="2500000"></div>
+              <div class="field"><label>Rate % p.a.</label><input id="q-r" type="number" value="8.5" step="0.1"></div>
+              <div class="field"><label>Tenure (months)</label><input id="q-t" type="number" value="180"></div>
+              <div class="field" style="justify-content:flex-end"><button class="btn btn-primary" style="width:100%" onclick="qCalc()">Calculate</button></div>
+            </div>
+            <div class="rbox show" id="q-res">
+              <div class="rrow"><span class="rk">Monthly EMI</span><span class="rv green" id="qr-e">—</span></div>
+              <div class="rrow"><span class="rk">Total Interest</span><span class="rv red" id="qr-i">—</span></div>
+              <div class="rrow"><span class="rk">Total Payable</span><span class="rv" id="qr-t">—</span></div>
+              <div class="rrow"><span class="rk">Interest Ratio</span><span class="rv amber" id="qr-r">—</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ALL LOANS ── -->
+      <div class="page" id="p-loans">
+        <div class="sec-hd"><div><div class="sec-title">Loan Portfolio</div><div class="sec-sub">All registered accounts</div></div><button class="btn btn-primary" onclick="go('create')">＋ New Loan</button></div>
+        <div class="glass card-pad">
+          <div class="t-wrap">
+            <table>
+              <thead><tr><th>Loan ID</th><th>Customer</th><th>Loan Account</th><th>Type</th><th>Principal</th><th>Rate</th><th>EMI</th><th>Tenure</th><th>Status</th><th></th></tr></thead>
+              <tbody id="all-tb">
+                <tr><td colspan="10"><div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CREATE LOAN ── -->
+      <div class="page" id="p-create">
+        <div class="sec-hd"><div><div class="sec-title">Register New Loan</div><div class="sec-sub">Complete all required fields</div></div></div>
+        <div class="glass card-pad">
+          <div class="card-hd">👤 Customer Information</div>
+          <div class="fg3" style="margin-bottom:6px">
+            <div class="field"><label>Customer ID *</label><input id="cl-cid" placeholder="CUST-005"></div>
+            <div class="field"><label>Full Name *</label><input id="cl-nm" placeholder="Arjun Mehta"></div>
+            <div class="field"><label>PAN Number *</label><input id="cl-pan" placeholder="ABCDE1234F"></div>
+            <div class="field"><label>Email</label><input id="cl-em" placeholder="customer@email.com"></div>
+            <div class="field"><label>Mobile</label><input id="cl-ph" placeholder="+91-9876543210"></div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="card-hd">🏦 Loan Details</div>
+          <div class="fg3">
+            <div class="field"><label>Bank Name *</label><input id="cl-bn" placeholder="HDFC Bank"></div>
+            <div class="field"><label>Bank Account No. *</label><input id="cl-ba" placeholder="HDFC0012345678"></div>
+            <div class="field"><label>Loan Account No. *</label><input id="cl-la" placeholder="HDFCHL2025001"></div>
+            <div class="field"><label>Loan Type *</label>
+              <select id="cl-lt">
+                <option value="HOME_LOAN">Home Loan</option>
+                <option value="PERSONAL_LOAN">Personal Loan</option>
+                <option value="CAR_LOAN">Car Loan</option>
+                <option value="EDUCATION_LOAN">Education Loan</option>
+                <option value="BUSINESS_LOAN">Business Loan</option>
+                <option value="GOLD_LOAN">Gold Loan</option>
+                <option value="LAP">Loan Against Property</option>
+              </select>
+            </div>
+            <div class="field"><label>Principal (₹) *</label><input id="cl-pr" type="number" placeholder="5000000"></div>
+            <div class="field"><label>Annual Rate % *</label><input id="cl-rt" type="number" placeholder="8.5" step="0.05"></div>
+            <div class="field"><label>Tenure (months) *</label><input id="cl-tn" type="number" placeholder="240"></div>
+            <div class="field"><label>Disbursement Date *</label><input id="cl-dt" type="date"></div>
+            <div class="field"><label>EMI Day (1–31) *</label><input id="cl-ed" type="number" min="1" max="31" placeholder="5"></div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="card-hd">⚙️ Charges</div>
+          <div class="fg3">
+            <div class="field"><label>Penalty Rate % p.a.</label><input id="cl-py" type="number" value="24" step="0.5"></div>
+            <div class="field"><label>Foreclosure Charge %</label><input id="cl-fc" type="number" value="2" step="0.5"></div>
+            <div class="field"><label>Prepayment Charge %</label><input id="cl-pp" type="number" value="0" step="0.5"></div>
+          </div>
+
+          <div style="margin-top:22px; display:flex; gap:12px;">
+            <button class="btn btn-primary" onclick="createLoan()">Create Loan Account</button>
+            <button class="btn btn-glass" onclick="clearCreate()">Clear</button>
+          </div>
+          <div class="rbox" id="cr-res"></div>
+        </div>
+      </div>
+
+      <!-- ── EMI CALCULATOR ── -->
+      <div class="page" id="p-emi">
+        <div class="sec-hd"><div><div class="sec-title">EMI Calculator</div><div class="sec-sub">Equated Monthly Instalment — all computations</div></div></div>
+
+        <div class="tabs">
+          <div class="tab active" onclick="stab(this,'etab-calc')">Calculator</div>
+          <div class="tab" onclick="stab(this,'etab-up')">Upcoming EMIs</div>
+          <div class="tab" onclick="stab(this,'etab-hist')">Payment History</div>
+        </div>
+
+        <div id="etab-calc">
+          <div class="tc">
+            <div class="glass card-pad">
+              <div class="card-hd">◎ EMI Parameters</div>
+              <div class="fg2" style="margin-bottom:14px">
+                <div class="field"><label>Principal (₹)</label><input id="ec-p" type="number" value="2500000"></div>
+                <div class="field"><label>Rate % p.a.</label><input id="ec-r" type="number" value="8.5" step="0.1"></div>
+                <div class="field"><label>Tenure (months)</label><input id="ec-t" type="number" value="180"></div>
+                <div class="field" style="justify-content:flex-end"><button class="btn btn-primary" style="width:100%" onclick="calcEMI()">Calculate</button></div>
+              </div>
+              <div class="rbox show" id="ec-res">
+                <div class="rrow"><span class="rk">Monthly EMI</span><span class="rv green" id="er-e">—</span></div>
+                <div class="rrow"><span class="rk">Total Payable</span><span class="rv" id="er-t">—</span></div>
+                <div class="rrow"><span class="rk">Total Interest</span><span class="rv red" id="er-i">—</span></div>
+                <div class="rrow"><span class="rk">Interest Ratio</span><span class="rv amber" id="er-r">—</span></div>
+              </div>
+            </div>
+            <div class="glass card-pad">
+              <div class="card-hd">Principal vs Interest</div>
+              <div id="emi-viz"><div class="empty"><div class="ei">◎</div><p>Calculate to see breakdown</p></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="etab-up" style="display:none">
+          <div class="glass card-pad">
+            <div class="irow" style="margin-bottom:18px">
+              <div class="field"><label>Loan</label><select id="eu-lid"><option value="">Select…</option></select></div>
+              <div class="field" style="max-width:90px"><label>Count</label><input id="eu-cnt" type="number" value="6" min="1" max="24"></div>
+              <button class="btn btn-primary" onclick="getUpcoming()">Fetch</button>
+            </div>
+            <div id="eu-res"><div class="empty"><div class="ei">📅</div><p>Select a loan and click Fetch</p></div></div>
+          </div>
+        </div>
+
+        <div id="etab-hist" style="display:none">
+          <div class="glass card-pad">
+            <div class="irow" style="margin-bottom:18px">
+              <div class="field"><label>Loan</label><select id="eh-lid"><option value="">Select…</option></select></div>
+              <button class="btn btn-primary" onclick="getHistory()">Fetch History</button>
+            </div>
+            <div id="eh-res"><div class="empty"><div class="ei">📋</div><p>Select a loan and click Fetch History</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── FORECLOSURE ── -->
+      <div class="page" id="p-foreclosure">
+        <div class="sec-hd"><div><div class="sec-title">Loan Foreclosure</div><div class="sec-sub">Real-time closure quotes — Oracle CX primary endpoint</div></div></div>
+        <div class="tc">
+          <div class="glass card-pad">
+            <div class="card-hd">📋 Foreclosure Quote</div>
+            <div class="field" style="margin-bottom:12px"><label>Select Loan</label><select id="fc-lid"><option value="">Select loan…</option></select></div>
+            <div style="display:flex;gap:10px;margin-bottom:12px">
+              <button class="btn btn-primary" style="flex:1" onclick="getFCQ()">Get Quote (Today)</button>
+            </div>
+            <div class="field"><label>Future-Dated Quote</label>
+              <div class="irow" style="gap:8px"><input type="date" id="fc-dt" style="flex:1"><button class="btn btn-glass btn-sm" onclick="getFCFut()">Get</button></div>
+            </div>
+            <div class="rbox" id="fc-res"></div>
+          </div>
+
+          <div class="glass card-pad">
+            <div class="card-hd" style="color:var(--crimson)">⚡ Execute Foreclosure</div>
+            <div class="alert al-warn">⚠️ Irreversible. Loan will be permanently closed.</div>
+            <div class="field" style="margin-bottom:14px"><label>Loan to Close</label><select id="fcx-lid"><option value="">Select loan…</option></select></div>
+            <button class="btn btn-danger" style="width:100%" onclick="confirmFC()">🔒 Execute Foreclosure</button>
+            <div class="rbox" id="fcx-res"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PREPAYMENT ── -->
+      <div class="page" id="p-prepayment">
+        <div class="sec-hd"><div><div class="sec-title">Part Prepayment</div><div class="sec-sub">Lump-sum principal reduction ahead of schedule</div></div></div>
+        <div class="tc">
+          <div class="glass card-pad">
+            <div class="card-hd">💸 Prepayment Calculator</div>
+            <div class="field" style="margin-bottom:12px"><label>Loan</label><select id="pp-lid"><option value="">Select…</option></select></div>
+            <div class="fg2" style="margin-bottom:12px">
+              <div class="field"><label>Prepayment Amount (₹)</label><input id="pp-amt" type="number" placeholder="500000"></div>
+              <div class="field"><label>Adjustment Method</label>
+                <select id="pp-adj"><option value="REDUCE_TENURE">Reduce Tenure</option><option value="REDUCE_EMI">Reduce EMI</option></select>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="calcPP()">Calculate</button>
+            <div class="rbox" id="pp-res"></div>
+          </div>
+          <div class="glass card-pad">
+            <div class="card-hd">💡 RBI Prepayment Guide</div>
+            <div style="font-size:13px;color:var(--ink3);line-height:1.75">
+              <p style="margin-bottom:14px;color:var(--ink4)">A lump-sum payment towards principal reduces your loan cost significantly.</p>
+              <div class="ditem" style="margin-bottom:10px"><div class="dlabel">Reduce Tenure</div><div style="font-size:12.5px;color:var(--ink3);margin-top:5px">Same EMI, loan closes earlier. Maximum interest savings over life of loan.</div></div>
+              <div class="ditem" style="margin-bottom:10px"><div class="dlabel">Reduce EMI</div><div style="font-size:12.5px;color:var(--ink3);margin-top:5px">Same tenure, lower monthly outflow. Improves monthly cash flow.</div></div>
+              <div class="ditem"><div class="dlabel">RBI Circular 2012</div><div style="font-size:12.5px;color:var(--ink3);margin-top:5px">Floating rate: 0% charge. Fixed rate: up to 2% of prepaid amount.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── OVERDUE ── -->
+      <div class="page" id="p-overdue">
+        <div class="sec-hd"><div><div class="sec-title">Overdue &amp; Penalty</div><div class="sec-sub">Delinquent accounts and accrued charges</div></div></div>
+        <div class="glass card-pad" style="margin-bottom:18px">
+          <div class="irow"><div class="field"><label>Select Loan</label><select id="od-lid"><option value="">Select…</option></select></div><button class="btn btn-primary" onclick="getOD()">Check Status</button></div>
+        </div>
+        <div id="od-res"><div class="empty"><div class="ei">⚠️</div><p>Select a loan to check overdue status</p></div></div>
+      </div>
+
+      <!-- ── AMORTIZATION ── -->
+      <div class="page" id="p-amortization">
+        <div class="sec-hd"><div><div class="sec-title">Amortization Schedule</div><div class="sec-sub">Complete month-by-month breakdown</div></div></div>
+        <div class="glass card-pad" style="margin-bottom:18px">
+          <div class="irow"><div class="field"><label>Select Loan</label><select id="am-lid"><option value="">Select…</option></select></div><button class="btn btn-primary" onclick="getAM()">Load Schedule</button></div>
+        </div>
+        <div id="am-res"><div class="empty"><div class="ei">≋</div><p>Select a loan to load schedule</p></div></div>
+      </div>
+
+      <!-- ── STATEMENTS ── -->
+      <div class="page" id="p-statements">
+        <div class="sec-hd"><div><div class="sec-title">Statements &amp; Certificates</div><div class="sec-sub">Annual statements, outstanding balance, interest certificates</div></div></div>
+
+        <div class="tabs">
+          <div class="tab active" onclick="stab(this,'st-annual')">Annual Statement</div>
+          <div class="tab" onclick="stab(this,'st-out')">Outstanding</div>
+          <div class="tab" onclick="stab(this,'st-cert')">Interest Certificate</div>
+        </div>
+
+        <div id="st-annual">
+          <div class="glass card-pad">
+            <div class="irow" style="margin-bottom:18px">
+              <div class="field"><label>Loan</label><select id="sa-lid"><option value="">Select…</option></select></div>
+              <div class="field" style="max-width:140px"><label>Financial Year</label><input id="sa-yr" type="number" value="2025" min="2020" max="2030"></div>
+              <button class="btn btn-primary" onclick="getAnnual()">Generate</button>
+            </div>
+            <div id="sa-res"><div class="empty"><div class="ei">📄</div><p>Select loan and year</p></div></div>
+          </div>
+        </div>
+
+        <div id="st-out" style="display:none">
+          <div class="glass card-pad">
+            <div class="irow" style="margin-bottom:18px">
+              <div class="field"><label>Loan</label><select id="so-lid"><option value="">Select…</option></select></div>
+              <button class="btn btn-primary" onclick="getOS()">Generate</button>
+            </div>
+            <div id="so-res"><div class="empty"><div class="ei">📄</div><p>Select a loan</p></div></div>
+          </div>
+        </div>
+
+        <div id="st-cert" style="display:none">
+          <div class="glass card-pad">
+            <div class="irow" style="margin-bottom:18px">
+              <div class="field"><label>Loan</label><select id="si-lid"><option value="">Select…</option></select></div>
+              <div class="field" style="max-width:140px"><label>Financial Year</label><input id="si-yr" type="number" value="2025" min="2020" max="2030"></div>
+              <button class="btn btn-primary" onclick="getIC()">Generate</button>
+            </div>
+            <div id="si-res"><div class="empty"><div class="ei">📄</div><p>Select loan and year</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SERVICE REQUEST ── -->
+      <div class="page" id="p-sr">
+        <div class="sec-hd">
+          <div><div class="sec-title">Service Requests</div><div class="sec-sub">Raise, track and close support requests</div></div>
+          <button class="btn btn-glass btn-sm" onclick="loadSRList()">↻ Refresh</button>
+        </div>
+
+        <div class="tc" style="margin-bottom:20px;">
+
+          <!-- Create SR Panel -->
+          <div class="glass card-pad">
+            <div class="card-hd">🎫 Raise a Service Request</div>
+            <div class="field" style="margin-bottom:14px;">
+              <label>Your Query *</label>
+              <textarea id="sr-query"
+                placeholder="Describe your issue or query here…&#10;e.g. I want to foreclose my home loan LN-2024-00001"
+                style="background:rgba(255,255,255,0.5);border:1.5px solid rgba(255,255,255,0.7);border-radius:9px;padding:12px 14px;font-family:'Outfit',sans-serif;font-size:13.5px;color:var(--ink);resize:vertical;min-height:110px;width:100%;outline:none;transition:border-color .18s,box-shadow .18s;line-height:1.6;"
+                onfocus="this.style.borderColor='rgba(196,125,42,0.6)';this.style.boxShadow='0 0 0 3px rgba(196,125,42,0.12)'"
+                onblur="this.style.borderColor='rgba(255,255,255,0.7)';this.style.boxShadow='none'"
+              ></textarea>
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="createSR()">🎫 Raise Service Request</button>
+
+            <!-- SR created result -->
+            <div class="rbox" id="sr-create-res"></div>
+          </div>
+
+          <!-- Close SR Panel -->
+          <div class="glass card-pad">
+            <div class="card-hd" style="color:var(--jade)">✅ Close a Service Request</div>
+            <div class="field" style="margin-bottom:12px;">
+              <label>SR ID *</label>
+              <input id="sr-close-id" placeholder="e.g. SR-20260323-0001">
+            </div>
+            <div class="field" style="margin-bottom:14px;">
+              <label>Closure Remarks (optional)</label>
+              <input id="sr-close-remarks" placeholder="Issue resolved / No further action needed">
+            </div>
+            <button class="btn btn-primary" style="width:100%;background:linear-gradient(135deg,rgba(26,122,80,0.85),rgba(45,179,122,0.75));border-color:rgba(45,179,122,0.4)" onclick="closeSR()">✅ Close Service Request</button>
+
+            <!-- SR closed result -->
+            <div class="rbox" id="sr-close-res"></div>
+          </div>
+        </div>
+
+        <!-- SR List -->
+        <div class="glass card-pad">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:13px;border-bottom:1px solid rgba(255,255,255,0.55)">
+            <div style="font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px">📋 All Service Requests</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-glass btn-sm" onclick="filterSR('')"  id="sf-all">All</button>
+              <button class="btn btn-glass btn-sm" onclick="filterSR('OPEN')"   id="sf-open">Open</button>
+              <button class="btn btn-glass btn-sm" onclick="filterSR('CLOSED')" id="sf-closed">Closed</button>
+            </div>
+          </div>
+          <div id="sr-list-res">
+            <div class="empty"><div class="ei">🎫</div><p>Raise your first Service Request above</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LOAN OFFERS ── -->
+      <div class="page" id="p-offers">
+        <div class="sec-hd">
+          <div><div class="sec-title">Personalised Loan Offers</div><div class="sec-sub">RBI-compliant offers generated from customer's loan profile at foreclosure</div></div>
+        </div>
+
+        <div class="glass card-pad" style="margin-bottom:20px">
+          <div class="irow">
+            <div class="field"><label>Select Loan</label><select id="off-lid"><option value="">Select loan…</option></select></div>
+            <button class="btn btn-primary" onclick="getOffers()">🎁 Generate Offers</button>
+          </div>
+        </div>
+
+        <div id="off-res">
+          <div class="empty"><div class="ei">🎁</div><p>Select a loan to generate personalised offers</p></div>
+        </div>
+      </div>
+
+    </div><!-- /scroll-area -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- CONFIRM MODAL -->
+<div class="overlay" id="ov-confirm">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-head"><div class="modal-title" style="color:var(--crimson)">⚠️ Confirm Foreclosure</div><button class="modal-x" onclick="cm('ov-confirm')">✕</button></div>
+    <div class="modal-body">
+      <div class="alert al-danger">This action is <strong>irreversible</strong>. The loan will be permanently closed.</div>
+      <div id="conf-details"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-glass" onclick="cm('ov-confirm')">Cancel</button><button class="btn btn-danger" onclick="execFC()">Confirm & Close</button></div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="overlay" id="ov-detail">
+  <div class="modal" style="width:660px">
+    <div class="modal-head"><div class="modal-title">Loan Details</div><button class="modal-x" onclick="cm('ov-detail')">✕</button></div>
+    <div class="modal-body" id="det-body"></div>
+    <div class="modal-foot"><button class="btn btn-glass" onclick="cm('ov-detail')">Close</button><button class="btn btn-primary" onclick="goFC()">📋 Foreclosure Quote</button></div>
+  </div>
+</div>
+
+<div class="toast-zone" id="tz"></div>
+
+<script>
+// Auto-detect: same origin in production, localhost in dev
+const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+  ? 'http://localhost:3000/api/v1'
+  : window.location.origin + '/api/v1';
+let loans=[]; let aLoan='';
+
+/* utils */
+const fmt=n=>n==null?'—':'₹ '+parseFloat(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const g=id=>{const e=document.getElementById(id);return e?e.value:''};
+const emiJs=(P,r,n)=>{const mr=r/100/12;if(mr===0)return P/n;const x=Math.pow(1+mr,n);return P*mr*x/(x-1)};
+
+function toast(msg,type='info'){
+  const w=document.getElementById('tz'),t=document.createElement('div');
+  t.className=`toast toast-${type=='success'?'ok':type=='error'?'err':'info'}`;
+  t.innerHTML=`<span>${type=='success'?'✅':type=='error'?'❌':'ℹ️'}</span><span>${msg}</span>`;
+  w.appendChild(t); setTimeout(()=>t.remove(),4000);
+}
+
+function ld(id){const e=document.getElementById(id);if(e)e.innerHTML='<div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div><span style="margin-left:6px">Loading…</span></div>';}
+
+async function api(path,method='GET',body=null){
+  const o={method,headers:{'Content-Type':'application/json'}};
+  if(body)o.body=JSON.stringify(body);
+  const r=await fetch(API+path,o);const d=await r.json();
+  if(!r.ok)throw new Error(d.error||'API error');return d;
+}
+
+function lBadge(t){const c={HOME_LOAN:'b-home',PERSONAL_LOAN:'b-per',CAR_LOAN:'b-car',EDUCATION_LOAN:'b-home',BUSINESS_LOAN:'b-per',GOLD_LOAN:'b-per',LAP:'b-home'};const l={HOME_LOAN:'Home',PERSONAL_LOAN:'Personal',CAR_LOAN:'Car',EDUCATION_LOAN:'Edu',BUSINESS_LOAN:'Biz',GOLD_LOAN:'Gold',LAP:'LAP'};return`<span class="badge ${c[t]||'b-home'}">${l[t]||t}</span>`;}
+function sBadge(s){const c={ACTIVE:'b-active',CLOSED:'b-closed',PAID:'b-paid',PENDING:'b-pending',OVERDUE:'b-overdue',FORECLOSED:'b-closed'};return`<span class="badge ${c[s]||''}">${s}</span>`;}
+
+/* navigation */
+const titles={dashboard:'Dashboard',loans:'Loan Portfolio',create:'New Loan Account',emi:'EMI Calculator',foreclosure:'Loan Foreclosure',prepayment:'Part Prepayment',overdue:'Overdue & Penalty',amortization:'Amortization Schedule',statements:'Statements & Certificates',sr:'Service Requests',offers:'Personalised Loan Offers'};
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('p-'+id);
+  if(pg)pg.classList.add('active');
+  document.getElementById('page-title').textContent=titles[id]||id;
+  document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')===`go('${id}')`)n.classList.add('active');});
+  if(id==='dashboard')loadDash();
+  if(id==='loans')loadAll();
+  if(id==='sr')loadSRList();
+}
+
+function stab(el,tid){
+  const tabs=el.closest('.tabs');
+  tabs.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  let s=tabs.nextElementSibling;
+  while(s&&!s.classList.contains('tabs')&&!s.classList.contains('glass')&&!s.classList.contains('sec-hd')){s.style.display='none';s=s.nextElementSibling;}
+  const t=document.getElementById(tid);if(t)t.style.display='block';
+}
+
+/* clock & api */
+async function chkApi(){try{await fetch(window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:3000/health' : window.location.origin + '/health');document.getElementById('api-txt').textContent='API Connected';document.getElementById('api-dot').className='dot dot-on';}catch{document.getElementById('api-txt').textContent='API Offline';document.getElementById('api-dot').className='dot dot-off';toast('Cannot reach API at localhost:3000','error');}}
+function tick(){document.getElementById('clk').textContent=new Date().toLocaleString('en-IN',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+
+/* populate selects */
+async function fillSelects(){
+  try{
+    const d=await api('/loans');loans=d.loans;
+    ['fc-lid','fcx-lid','pp-lid','od-lid','am-lid','sa-lid','so-lid','si-lid','eu-lid','eh-lid','off-lid'].forEach(sid=>{
+      const s=document.getElementById(sid);if(!s)return;
+      s.innerHTML='<option value="">Select loan…</option>';
+      loans.forEach(l=>s.innerHTML+=`<option value="${l.loanId}">${l.loanId} — ${l.customerName}</option>`);
+    });
+  }catch{}
+}
+
+/* dashboard */
+async function loadDash(){
+  try{
+    const d=await api('/loans');loans=d.loans;
+    document.getElementById('ds-tot').textContent=d.count;
+    document.getElementById('ds-act').textContent=loans.filter(l=>l.status==='ACTIVE').length;
+    let od=0,out=0;const rows=[];
+    for(const l of loans){
+      try{
+        const det=await api('/loans/'+l.loanId);
+        if(det.installmentsSummary?.overdue>0)od++;
+        out+=det.outstandingPrincipal||0;
+        rows.push(`<tr><td><div class="pr">${l.customerName}</div><div class="sb">${l.loanAccountNumber}</div></td><td>${lBadge(l.loanType)}</td><td class="pr">${fmt(l.principal)}</td><td style="font-weight:600;color:var(--ink)">${l.annualInterestRate}%</td><td>${sBadge(l.status)}</td><td><button class="btn btn-glass btn-sm" onclick="viewLoan('${l.loanId}')">View</button></td></tr>`);
+      }catch{}
+    }
+    document.getElementById('ds-od').textContent=od;
+    document.getElementById('ds-out').textContent='₹'+(out/100000).toFixed(1)+'L';
+    document.getElementById('dash-tb').innerHTML=rows.join('')||'<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--ink4)">No loans</td></tr>';
+    document.getElementById('od-pill').style.display=od>0?'inline':'none';
+  }catch(e){toast('Dashboard: '+e.message,'error');}
+}
+
+/* all loans */
+async function loadAll(){
+  ld('all-tb');
+  try{
+    const d=await api('/loans');loans=d.loans;
+    document.getElementById('all-tb').innerHTML=loans.map(l=>{
+      const e=emiJs(l.principal,l.annualInterestRate,l.tenureMonths);
+      return`<tr><td class="mn">${l.loanId}</td><td><div class="pr">${l.customerName}</div><div class="sb">${l.bankName}</div></td><td class="mn">${l.loanAccountNumber}</td><td>${lBadge(l.loanType)}</td><td class="pr">${fmt(l.principal)}</td><td style="font-weight:600">${l.annualInterestRate}%</td><td style="font-weight:600;color:var(--jade)">${fmt(e)}</td><td>${l.tenureMonths}m</td><td>${sBadge(l.status)}</td><td><button class="btn btn-glass btn-sm" onclick="viewLoan('${l.loanId}')">Details</button></td></tr>`;
+    }).join('')||'<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--ink4)">No loans</td></tr>';
+  }catch(e){toast(e.message,'error');}
+}
+
+/* loan detail */
+async function viewLoan(id){
+  aLoan=id;
+  try{
+    const d=await api('/loans/'+id);
+    const hc=d.loanHealthScore>=80?'var(--jade)':d.loanHealthScore>=50?'var(--saffron)':'var(--crimson)';
+    const ci=2*Math.PI*28,off=ci*(1-d.loanHealthScore/100);
+    const pct=Math.min(100,(d.totalPaid/d.totalAmountPayable*100)).toFixed(1);
+    document.getElementById('det-body').innerHTML=`
+      <div style="display:flex;align-items:flex-start;gap:16px;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,0.4)">
+        <div style="flex:1">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:700;color:var(--ink)">${d.customerName}</div>
+          <div style="font-size:11.5px;color:var(--ink4);margin-top:2px">${d.loanAccountNumber} · ${d.bankAccountNumber}</div>
+          <div style="margin-top:9px;display:flex;gap:7px">${lBadge(d.loanType)} ${sBadge(d.status)}</div>
+        </div>
+        <div style="text-align:center">
+          <div class="hring">
+            <svg width="62" height="62" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="5"/>
+              <circle cx="32" cy="32" r="28" fill="none" stroke="${hc}" stroke-width="5" stroke-dasharray="${ci}" stroke-dashoffset="${off}" stroke-linecap="round"/>
+            </svg>
+            <div class="hs" style="color:${hc}">${d.loanHealthScore}</div>
+          </div>
+          <div style="font-size:10px;color:var(--ink4);margin-top:3px;text-transform:uppercase;letter-spacing:1px">Health</div>
+        </div>
+      </div>
+      <div class="dgrid" style="margin-bottom:14px">
+        <div class="ditem"><div class="dlabel">Principal</div><div class="dval big">${fmt(d.principalAmount)}</div></div>
+        <div class="ditem"><div class="dlabel">Outstanding</div><div class="dval" style="color:var(--crimson);font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700">${fmt(d.outstandingPrincipal)}</div></div>
+        <div class="ditem"><div class="dlabel">Monthly EMI</div><div class="dval" style="color:var(--jade);font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700">${fmt(d.emi)}</div></div>
+        <div class="ditem"><div class="dlabel">Interest Rate</div><div class="dval">${d.annualInterestRate}</div></div>
+        <div class="ditem"><div class="dlabel">Start Date</div><div class="dval">${d.disbursementDate}</div></div>
+        <div class="ditem"><div class="dlabel">Est. Closure</div><div class="dval">${d.estimatedClosureDate||'—'}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px">
+        <div class="ditem">
+          <div class="dlabel" style="margin-bottom:7px">Repayment Progress</div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink4);margin-bottom:4px"><span>${fmt(d.totalPaid)} paid</span><span>${fmt(d.totalAmountPayable)} total</span></div>
+          <div class="pbar"><div class="pfill" style="width:${pct}%"></div></div>
+          <div style="font-size:11px;color:var(--ink4);margin-top:4px">${pct}% complete</div>
+        </div>
+        <div class="ditem">
+          <div class="dlabel" style="margin-bottom:8px">Installments</div>
+          <div style="display:flex;gap:14px">
+            <div style="text-align:center"><div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--jade)">${d.installmentsSummary.paid}</div><div style="font-size:9.5px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px">Paid</div></div>
+            <div style="text-align:center"><div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--saffron)">${d.installmentsSummary.pending}</div><div style="font-size:9.5px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px">Pending</div></div>
+            <div style="text-align:center"><div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--crimson)">${d.installmentsSummary.overdue}</div><div style="font-size:9.5px;color:var(--ink4);text-transform:uppercase;letter-spacing:1px">Overdue</div></div>
+          </div>
+        </div>
+      </div>
+      ${d.nextEMI?`<div class="alert al-info">📅 Next EMI: <strong>${fmt(d.nextEMI.amount)}</strong> due <strong>${d.nextEMI.dueDate}</strong> · Principal: ${fmt(d.nextEMI.principalComponent)} | Interest: ${fmt(d.nextEMI.interestComponent)}</div>`:''}
+      ${d.overdueDetails?.length>0?`<div class="alert al-danger">⚠️ ${d.overdueDetails.length} overdue instalment(s). Penalty charges accruing.</div>`:''}
+      ${d.totalPenalty>0?`<div class="rrow"><span class="rk">Penalty Accrued</span><span class="rv red">${fmt(d.totalPenalty)}</span></div>`:''}
+    `;
+    document.getElementById('ov-detail').classList.add('open');
+  }catch(e){toast(e.message,'error');}
+}
+
+function goFC(){cm('ov-detail');go('foreclosure');setTimeout(()=>{document.getElementById('fc-lid').value=aLoan;document.getElementById('fcx-lid').value=aLoan;},80);}
+
+/* create loan */
+async function createLoan(){
+  const body={customerId:g('cl-cid'),customerName:g('cl-nm'),panNumber:g('cl-pan'),contactEmail:g('cl-em'),contactPhone:g('cl-ph'),bankName:g('cl-bn'),bankAccountNumber:g('cl-ba'),loanAccountNumber:g('cl-la'),loanType:g('cl-lt'),principal:parseFloat(g('cl-pr')),annualInterestRate:parseFloat(g('cl-rt')),tenureMonths:parseInt(g('cl-tn')),disbursementDate:g('cl-dt'),emiDay:parseInt(g('cl-ed')),penaltyRatePerAnnum:parseFloat(g('cl-py'))||24,foreclosureChargePercent:parseFloat(g('cl-fc'))||2,prepaymentChargePercent:parseFloat(g('cl-pp'))||0};
+  if(!body.customerName||!body.principal||!body.annualInterestRate){toast('Fill all required fields','error');return;}
+  try{
+    const d=await api('/loans','POST',body);
+    const rb=document.getElementById('cr-res');rb.className='rbox show';
+    rb.innerHTML=`<div class="alert al-ok">✅ Loan account created!</div><div class="rrow"><span class="rk">Loan ID</span><span class="rv green">${d.loan.loanId}</span></div><div class="rrow"><span class="rk">Monthly EMI</span><span class="rv green">${fmt(d.emi)}</span></div><div class="rrow"><span class="rk">First EMI</span><span class="rv">${d.firstEMIDate}</span></div><div class="rrow"><span class="rk">Last EMI</span><span class="rv">${d.lastEMIDate}</span></div><div class="rrow"><span class="rk">Instalments</span><span class="rv">${d.totalInstallments}</span></div>`;
+    toast('Loan '+d.loan.loanId+' created!','success');await fillSelects();
+  }catch(e){toast('Failed: '+e.message,'error');}
+}
+function clearCreate(){['cl-cid','cl-nm','cl-pan','cl-em','cl-ph','cl-bn','cl-ba','cl-la','cl-pr','cl-rt','cl-tn','cl-dt','cl-ed'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});document.getElementById('cr-res').className='rbox';}
+
+/* emi */
+async function qCalc(){
+  const P=parseFloat(g('q-p')),r=parseFloat(g('q-r')),n=parseInt(g('q-t'));
+  if(!P||!r||!n){toast('Fill all fields','error');return;}
+  try{const d=await api('/emi/calculate','POST',{principal:P,annualInterestRate:r,tenureMonths:n});
+    document.getElementById('qr-e').textContent=fmt(d.monthlyEMI);document.getElementById('qr-i').textContent=fmt(d.totalInterest);document.getElementById('qr-t').textContent=fmt(d.totalPayable);document.getElementById('qr-r').textContent=d.interestToLoanRatio;document.getElementById('q-res').className='rbox show';
+  }catch(e){toast(e.message,'error');}
+}
+
+async function calcEMI(){
+  const P=parseFloat(g('ec-p')),r=parseFloat(g('ec-r')),n=parseInt(g('ec-t'));
+  if(!P||!r||!n){toast('Fill all fields','error');return;}
+  try{const d=await api('/emi/calculate','POST',{principal:P,annualInterestRate:r,tenureMonths:n});
+    document.getElementById('er-e').textContent=fmt(d.monthlyEMI);document.getElementById('er-t').textContent=fmt(d.totalPayable);document.getElementById('er-i').textContent=fmt(d.totalInterest);document.getElementById('er-r').textContent=d.interestToLoanRatio;
+    const pp=(P/d.totalPayable*100).toFixed(1),ip=(d.totalInterest/d.totalPayable*100).toFixed(1);
+    document.getElementById('emi-viz').innerHTML=`
+      <div style="display:flex;gap:14px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink)"><div style="width:11px;height:11px;border-radius:3px;background:var(--ink)"></div>Principal ${pp}%</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--crimson)"><div style="width:11px;height:11px;border-radius:3px;background:var(--crimson)"></div>Interest ${ip}%</div>
+      </div>
+      <div style="height:28px;border-radius:8px;overflow:hidden;display:flex;margin-bottom:16px;border:1px solid rgba(255,255,255,0.5);background:rgba(255,255,255,0.3)">
+        <div style="width:${pp}%;background:linear-gradient(90deg,var(--ink2),var(--ink));height:100%"></div>
+        <div style="width:${ip}%;background:linear-gradient(90deg,var(--crimson),#e04040);height:100%"></div>
+      </div>
+      <div class="rrow"><span class="rk">Principal</span><span class="rv">${fmt(P)}</span></div>
+      <div class="rrow"><span class="rk">Total Interest</span><span class="rv red">${fmt(d.totalInterest)}</span></div>
+      <div class="rrow"><span class="rk">Total Payable</span><span class="rv">${fmt(d.totalPayable)}</span></div>
+      <div style="margin-top:14px;background:rgba(255,255,255,0.45);border:1px solid rgba(255,255,255,0.65);border-radius:12px;padding:16px;text-align:center;backdrop-filter:blur(8px)">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink4);margin-bottom:5px">Monthly EMI</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--jade)">${fmt(d.monthlyEMI)}</div>
+      </div>`;
+    document.getElementById('ec-res').className='rbox show';
+  }catch(e){toast(e.message,'error');}
+}
+
+async function getUpcoming(){
+  const id=g('eu-lid'),cnt=g('eu-cnt')||6;if(!id){toast('Select a loan','error');return;}ld('eu-res');
+  try{const d=await api(`/emi/${id}/upcoming?count=${cnt}`);
+    let h='';if(d.overdueCount>0)h+=`<div class="alert al-danger">⚠️ ${d.overdueCount} overdue EMIs — ${fmt(d.overdueAmount)}</div>`;
+    h+=`<div class="t-wrap"><table><thead><tr><th>#</th><th>Due Date</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th></tr></thead><tbody>`;
+    d.upcomingEMIs.forEach(e=>{h+=`<tr><td class="mn" style="color:var(--ink4)">${e.installmentNo}</td><td style="font-weight:500">${e.dueDate}</td><td class="pr">${fmt(e.emi)}</td><td style="color:var(--jade);font-weight:600">${fmt(e.principalComponent)}</td><td style="color:var(--crimson);font-weight:600">${fmt(e.interestComponent)}</td><td>${fmt(e.closingBalance)}</td></tr>`;});
+    h+='</tbody></table></div>';document.getElementById('eu-res').innerHTML=h;
+  }catch(e){toast(e.message,'error');}
+}
+
+async function getHistory(){
+  const id=g('eh-lid');if(!id){toast('Select a loan','error');return;}ld('eh-res');
+  try{const d=await api(`/emi/${id}/history`);
+    let h=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px">
+      <div class="stat-glass sc-cobalt" style="padding:14px"><div class="stat-label">Paid</div><div class="stat-num" style="font-size:22px">${d.paidInstallments}</div></div>
+      <div class="stat-glass sc-jade" style="padding:14px"><div class="stat-label">Principal Repaid</div><div class="stat-num" style="font-size:16px;color:var(--jade)">${fmt(d.totalPaidPrincipal)}</div></div>
+      <div class="stat-glass sc-crimson" style="padding:14px"><div class="stat-label">Interest Paid</div><div class="stat-num" style="font-size:16px;color:var(--crimson)">${fmt(d.totalPaidInterest)}</div></div>
+    </div><div class="t-wrap t-scroll"><table><thead><tr><th>#</th><th>Due Date</th><th>Paid Date</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Balance</th><th>Status</th></tr></thead><tbody>`;
+    d.history.forEach(e=>{h+=`<tr><td class="mn" style="color:var(--ink4)">${e.installmentNo}</td><td>${e.dueDate}</td><td>${e.paidDate||'—'}</td><td class="pr">${fmt(e.emi)}</td><td style="color:var(--jade);font-weight:600">${fmt(e.principalComponent)}</td><td style="color:var(--crimson);font-weight:600">${fmt(e.interestComponent)}</td><td>${fmt(e.closingBalance)}</td><td>${sBadge(e.status)}</td></tr>`;});
+    h+='</tbody></table></div>';document.getElementById('eh-res').innerHTML=h;
+  }catch(e){toast(e.message,'error');}
+}
+
+/* foreclosure */
+async function getFCQ(){
+  const id=g('fc-lid');if(!id){toast('Select a loan','error');return;}
+  const rb=document.getElementById('fc-res');rb.className='rbox show';rb.innerHTML='<div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div><span style="margin-left:6px">Calculating…</span></div>';
+  try{const d=await api(`/foreclosure/${id}/quote`);const b=d.foreclosureBreakdown;
+    rb.innerHTML=`<div class="alert al-info">📋 Valid till <strong>${d.quoteValidTill}</strong></div>
+      <div class="rrow"><span class="rk">Outstanding Principal</span><span class="rv">${fmt(b.outstandingPrincipal)}</span></div>
+      <div class="rrow"><span class="rk">Accrued Interest</span><span class="rv red">${fmt(b.accruedInterest)}</span></div>
+      <div class="rrow"><span class="rk">Foreclosure Charge</span><span class="rv amber">${fmt(b.foreclosureCharge)}</span></div>
+      <div class="rrow"><span class="rk">GST (18%)</span><span class="rv amber">${fmt(b.gstOnForeclosureCharge)}</span></div>
+      ${b.penaltyCharges>0?`<div class="rrow"><span class="rk">Penalty</span><span class="rv red">${fmt(b.penaltyCharges)}</span></div>`:''}
+      <div class="rtotal"><span class="rtl">Total Foreclosure</span><span class="rta">${fmt(b.totalForeclosureAmount)}</span></div>
+      <div class="save-box"><div class="save-label">💰 Interest savings by foreclosing now</div><div class="save-amount">${fmt(d.savings?.netSavingByForeclosure)}</div><div style="font-size:11px;color:var(--jade);margin-top:2px">${d.savings?.remainingInstallments} instalments remaining</div></div>
+      <div style="margin-top:10px;font-size:11px;color:var(--ink4)">Ref: ${d.paymentInstructions?.referenceNumber||'—'}</div>`;
+  }catch(e){rb.innerHTML=`<div class="alert al-danger">${e.message}</div>`;}
+}
+
+async function getFCFut(){
+  const id=g('fc-lid'),dt=g('fc-dt');if(!id){toast('Select a loan','error');return;}if(!dt){toast('Select a date','error');return;}
+  const rb=document.getElementById('fc-res');rb.className='rbox show';rb.innerHTML='<div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>';
+  try{const d=await api(`/foreclosure/${id}/quote/date/${dt}`);const b=d.foreclosureBreakdown;
+    rb.innerHTML=`<div class="alert al-warn">📅 Forecast for <strong>${dt}</strong></div>
+      <div class="rrow"><span class="rk">Outstanding Principal</span><span class="rv">${fmt(b.outstandingPrincipal)}</span></div>
+      <div class="rrow"><span class="rk">Accrued Interest</span><span class="rv red">${fmt(b.accruedInterest)}</span></div>
+      <div class="rrow"><span class="rk">Foreclosure Charge</span><span class="rv amber">${fmt(b.foreclosureCharge)}</span></div>
+      <div class="rtotal"><span class="rtl">Estimated Amount</span><span class="rta">${fmt(b.totalForeclosureAmount)}</span></div>`;
+  }catch(e){rb.innerHTML=`<div class="alert al-danger">${e.message}</div>`;}
+}
+
+function confirmFC(){
+  const id=g('fcx-lid');if(!id){toast('Select a loan','error');return;}
+  const l=loans.find(x=>x.loanId===id);
+  document.getElementById('conf-details').innerHTML=`<div class="dgrid"><div class="ditem"><div class="dlabel">Loan ID</div><div class="dval">${id}</div></div><div class="ditem"><div class="dlabel">Customer</div><div class="dval">${l?.customerName||'—'}</div></div><div class="ditem"><div class="dlabel">Account</div><div class="dval" style="font-size:12px">${l?.loanAccountNumber||'—'}</div></div></div>`;
+  document.getElementById('ov-confirm').classList.add('open');
+}
+
+async function execFC(){
+  const id=g('fcx-lid');cm('ov-confirm');
+  try{const d=await api(`/foreclosure/${id}/execute`,'POST');
+    const rb=document.getElementById('fcx-res');rb.className='rbox show';
+    rb.innerHTML=`<div class="alert al-ok">✅ Loan successfully foreclosed.</div><div class="rrow"><span class="rk">Closure Date</span><span class="rv green">${d.foreclosureDate}</span></div><div class="rrow"><span class="rk">Amount Settled</span><span class="rv">${fmt(d.amountPaid)}</span></div><div class="rrow"><span class="rk">NOC Reference</span><span class="rv cobalt">${d.noc.referenceId}</span></div><div style="margin-top:8px;font-size:11.5px;color:var(--ink4)">NOC dispatched within 7 working days.</div>`;
+    toast('Loan foreclosed!','success');await fillSelects();
+  }catch(e){toast('Failed: '+e.message,'error');}
+}
+
+/* prepayment */
+async function calcPP(){
+  const id=g('pp-lid'),amt=parseFloat(g('pp-amt')),adj=g('pp-adj');
+  if(!id){toast('Select a loan','error');return;}if(!amt||amt<=0){toast('Enter valid amount','error');return;}
+  const rb=document.getElementById('pp-res');rb.className='rbox show';rb.innerHTML='<div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div></div>';
+  try{const d=await api(`/foreclosure/${id}/prepayment`,'POST',{prepaymentAmount:amt,adjustType:adj});const q=d.prepaymentQuote;
+    if(q.suggestForeclosure){rb.innerHTML=`<div class="alert al-warn">Amount ≥ outstanding. Consider <button class="btn btn-glass btn-sm" onclick="go('foreclosure')">Foreclosure</button></div>`;return;}
+    rb.innerHTML=`<div class="rrow"><span class="rk">Current Outstanding</span><span class="rv">${fmt(q.currentOutstandingPrincipal)}</span></div><div class="rrow"><span class="rk">Prepayment Amount</span><span class="rv">${fmt(q.prepaymentAmount)}</span></div>${q.prepaymentCharge>0?`<div class="rrow"><span class="rk">Charge</span><span class="rv amber">${fmt(q.prepaymentCharge)}</span></div>`:''}<div class="rtotal"><span class="rtl">Total to Pay Now</span><span class="rta">${fmt(q.totalAmountToPayNow)}</span></div><div style="margin-top:12px"></div><div class="rrow"><span class="rk">New Outstanding</span><span class="rv green">${fmt(q.newOutstandingPrincipal)}</span></div><div class="rrow"><span class="rk">New EMI</span><span class="rv">${fmt(q.newEMI)}</span></div><div class="rrow"><span class="rk">New Tenure</span><span class="rv">${q.newRemainingTenure} months</span></div>${q.tenureReducedByMonths>0?`<div class="rrow"><span class="rk">Tenure Reduced</span><span class="rv green">${q.tenureReducedByMonths} months</span></div>`:''}<div class="save-box"><div class="save-label">💰 Estimated Interest Saved</div><div class="save-amount">${fmt(q.estimatedInterestSaved)}</div></div>`;
+  }catch(e){rb.innerHTML=`<div class="alert al-danger">${e.message}</div>`;}
+}
+
+/* overdue */
+async function getOD(){
+  const id=g('od-lid');if(!id){toast('Select a loan','error');return;}ld('od-res');
+  try{const d=await api(`/emi/${id}/overdue`);
+    let h='';
+    if(d.overdueInstallments===0){h='<div class="alert al-ok">✅ No overdue instalments. Account in good standing.</div>';}
+    else{
+      h=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
+        <div class="stat-glass sc-crimson" style="padding:14px"><div class="stat-label">Overdue EMIs</div><div class="stat-num" style="font-size:22px;color:var(--crimson)">${d.overdueInstallments}</div></div>
+        <div class="stat-glass sc-crimson" style="padding:14px"><div class="stat-label">Overdue Amount</div><div class="stat-num" style="font-size:16px;color:var(--crimson)">${fmt(d.totalOverdueEMI)}</div></div>
+        <div class="stat-glass sc-amber" style="padding:14px"><div class="stat-label">Penalty</div><div class="stat-num" style="font-size:16px;color:var(--amber)">${fmt(d.totalPenalty)}</div></div>
+        <div class="stat-glass sc-crimson" style="padding:14px"><div class="stat-label">Total Due</div><div class="stat-num" style="font-size:16px;color:var(--crimson)">${fmt(d.totalAmountDue)}</div></div>
+      </div>
+      <div class="glass card-pad"><div class="card-hd">Penalty Breakdown · ${d.penaltyRate}</div>
+      <div class="t-wrap"><table><thead><tr><th>#</th><th>Due Date</th><th>Days Overdue</th><th>Overdue Amount</th><th>Penalty</th></tr></thead><tbody>`;
+      d.breakdown.forEach(p=>{h+=`<tr><td>${p.installmentNo}</td><td>${p.dueDate}</td><td style="color:var(--crimson);font-weight:600">${p.daysOverdue}d</td><td>${fmt(p.overdueAmount)}</td><td style="color:var(--amber);font-weight:600">${fmt(p.penaltyAmount)}</td></tr>`;});
+      h+='</tbody></table></div></div>';
+    }
+    document.getElementById('od-res').innerHTML=h;
+  }catch(e){document.getElementById('od-res').innerHTML=`<div class="alert al-danger">${e.message}</div>`;}
+}
+
+/* amortization */
+async function getAM(){
+  const id=g('am-lid');if(!id){toast('Select a loan','error');return;}ld('am-res');
+  try{const d=await api(`/loans/${id}/amortization`);
+    const pp=(d.summary.totalPrincipal/d.summary.totalPayable*100).toFixed(1);
+    const ip=(d.summary.totalInterest/d.summary.totalPayable*100).toFixed(1);
+    let h=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px">
+      <div class="stat-glass sc-jade" style="padding:14px"><div class="stat-label">Monthly EMI</div><div class="stat-num" style="font-size:18px;color:var(--jade)">${fmt(d.emi)}</div></div>
+      <div class="stat-glass sc-cobalt" style="padding:14px"><div class="stat-label">Total Principal</div><div class="stat-num" style="font-size:16px">${fmt(d.summary.totalPrincipal)}</div></div>
+      <div class="stat-glass sc-crimson" style="padding:14px"><div class="stat-label">Total Interest</div><div class="stat-num" style="font-size:16px;color:var(--crimson)">${fmt(d.summary.totalInterest)}</div></div>
+      <div class="stat-glass sc-amber" style="padding:14px"><div class="stat-label">Total Payable</div><div class="stat-num" style="font-size:16px;color:var(--amber)">${fmt(d.summary.totalPayable)}</div></div>
+    </div>
+    <div style="height:20px;border-radius:8px;overflow:hidden;display:flex;margin-bottom:6px;border:1px solid rgba(255,255,255,0.5)">
+      <div style="width:${pp}%;background:linear-gradient(90deg,var(--ink2),var(--ink));height:100%"></div>
+      <div style="width:${ip}%;background:linear-gradient(90deg,var(--crimson),#e04040);height:100%"></div>
+    </div>
+    <div style="display:flex;gap:14px;font-size:12px;font-weight:600;margin-bottom:18px">
+      <span style="color:var(--ink)">■ Principal ${pp}%</span><span style="color:var(--crimson)">■ Interest ${ip}%</span>
+    </div>
+    <div class="glass card-pad"><div class="card-hd">Full Schedule — ${d.schedule.length} Instalments</div>
+    <div class="t-wrap t-scroll"><table><thead><tr><th>#</th><th>Due Date</th><th>Opening Bal</th><th>EMI</th><th>Principal</th><th>Interest</th><th>Closing Bal</th><th>Status</th></tr></thead><tbody>`;
+    d.schedule.forEach(r=>{h+=`<tr style="${r.status==='PAID'?'opacity:0.5':''}"><td class="mn" style="color:var(--ink4)">${r.installmentNo}</td><td style="font-weight:500">${r.dueDate}</td><td>${fmt(r.openingBalance)}</td><td class="pr">${fmt(r.emi)}</td><td style="color:var(--jade);font-weight:600">${fmt(r.principalComponent)}</td><td style="color:var(--crimson);font-weight:600">${fmt(r.interestComponent)}</td><td>${fmt(r.closingBalance)}</td><td>${sBadge(r.status)}</td></tr>`;});
+    h+='</tbody></table></div></div>';
+    document.getElementById('am-res').innerHTML=h;
+  }catch(e){document.getElementById('am-res').innerHTML=`<div class="alert al-danger">${e.message}</div>`;}
+}
+
+/* statements */
+async function getAnnual(){
+  const id=g('sa-lid'),yr=g('sa-yr');if(!id){toast('Select a loan','error');return;}ld('sa-res');
+  try{const d=await api(`/statement/${id}/annual?year=${yr}`);const s=d.summary;
+    document.getElementById('sa-res').innerHTML=`
+      <div class="alert al-info">📄 ${d.financialYear} · ${d.period.from} to ${d.period.to}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="stat-glass sc-cobalt" style="padding:13px"><div class="stat-label">Opening Balance</div><div class="stat-num" style="font-size:16px">${fmt(s.openingBalance)}</div></div>
+          <div class="stat-glass sc-amber" style="padding:13px"><div class="stat-label">Closing Balance</div><div class="stat-num" style="font-size:16px;color:var(--amber)">${fmt(s.closingBalance)}</div></div>
+          <div class="stat-glass sc-jade" style="padding:13px"><div class="stat-label">Principal Repaid</div><div class="stat-num" style="font-size:16px;color:var(--jade)">${fmt(s.principalRepaid)}</div></div>
+          <div class="stat-glass sc-crimson" style="padding:13px"><div class="stat-label">Interest Paid</div><div class="stat-num" style="font-size:16px;color:var(--crimson)">${fmt(s.interestPaid)}</div></div>
+        </div>
+        <div class="glass card-pad" style="background:rgba(255,245,220,0.55)">
+          <div class="card-hd" style="color:var(--amber)">🇮🇳 Income Tax Benefits</div>
+          <div class="rrow"><span class="rk">Section 80C (Principal)</span><span class="rv green">${fmt(d.taxBenefits.section80C.eligibleAmount)}</span></div>
+          <div style="font-size:11px;color:var(--ink4);margin-bottom:10px">${d.taxBenefits.section80C.note}</div>
+          ${d.taxBenefits.section24b.eligibleAmount>0?`<div class="rrow"><span class="rk">Section 24(b) (Interest)</span><span class="rv green">${fmt(d.taxBenefits.section24b.eligibleAmount)}</span></div><div style="font-size:11px;color:var(--ink4)">${d.taxBenefits.section24b.note}</div>`:`<div style="font-size:12px;color:var(--ink4)">Section 24(b) not applicable for this loan type.</div>`}
+        </div>
+      </div>`;
+  }catch(e){document.getElementById('sa-res').innerHTML=`<div class="alert al-danger">${e.message}</div>`;}
+}
+
+async function getOS(){
+  const id=g('so-lid');if(!id){toast('Select a loan','error');return;}ld('so-res');
+  try{const d=await api(`/statement/${id}/outstanding`);
+    document.getElementById('so-res').innerHTML=`
+      <div class="alert al-info">📊 As of <strong>${d.asOfDate}</strong></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px">
+        <div class="stat-glass sc-amber" style="padding:13px"><div class="stat-label">Outstanding</div><div class="stat-num" style="font-size:16px;color:var(--amber)">${fmt(d.outstandingPrincipal)}</div></div>
+        <div class="stat-glass sc-crimson" style="padding:13px"><div class="stat-label">Accrued Interest</div><div class="stat-num" style="font-size:16px;color:var(--crimson)">${fmt(d.accruedInterest)}</div></div>
+        <div class="stat-glass sc-crimson" style="padding:13px"><div class="stat-label">Penalty</div><div class="stat-num" style="font-size:16px;color:var(--crimson)">${fmt(d.penaltyCharges)}</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="rtotal"><span class="rtl">Total Outstanding</span><span class="rta">${fmt(d.totalOutstanding)}</span></div>
+        <div style="background:linear-gradient(135deg,rgba(196,125,42,0.15),rgba(232,150,31,0.1));border:1px solid var(--saffron-border);border-radius:12px;padding:15px;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(8px)">
+          <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--amber)">Foreclosure Amount</span>
+          <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--amber)">${fmt(d.foreclosureAmount)}</span>
+        </div>
+      </div>
+      <div style="margin-top:10px;font-size:12px;color:var(--ink4)">${d.remainingInstallments} instalments remaining · Est. closure: ${d.estimatedClosureDate}</div>`;
+  }catch(e){document.getElementById('so-res').innerHTML=`<div class="alert al-danger">${e.message}</div>`;}
+}
+
+async function getIC(){
+  const id=g('si-lid'),yr=g('si-yr');if(!id){toast('Select a loan','error');return;}ld('si-res');
+  try{const d=await api(`/statement/${id}/interest-certificate?year=${yr}`);
+    document.getElementById('si-res').innerHTML=`
+      <div class="tc">
+        <div>
+          <div class="alert al-ok" style="margin-bottom:10px">📜 Certificate: <strong>${d.certificateNumber}</strong></div>
+          <div class="dgrid" style="grid-template-columns:1fr 1fr">
+            <div class="ditem"><div class="dlabel">Borrower</div><div class="dval">${d.borrowerDetails.name}</div></div>
+            <div class="ditem"><div class="dlabel">PAN</div><div class="dval">${d.borrowerDetails.panNumber}</div></div>
+            <div class="ditem"><div class="dlabel">Loan Account</div><div class="dval" style="font-size:12px">${d.loanDetails.loanAccountNumber}</div></div>
+            <div class="ditem"><div class="dlabel">Issue Date</div><div class="dval">${d.issueDate}</div></div>
+          </div>
+        </div>
+        <div class="glass card-pad">
+          <div class="card-hd">Interest Summary · ${d.financialYear}</div>
+          <div class="rrow"><span class="rk">Total Interest Paid</span><span class="rv green">${fmt(d.interestStatement.totalInterestPaid)}</span></div>
+          <div class="rrow"><span class="rk">Instalments Count</span><span class="rv">${d.interestStatement.noOfInstallments}</span></div>
+          <div style="margin-top:12px;font-size:11px;color:var(--ink4);line-height:1.5">${d.note}</div>
+        </div>
+      </div>`;
+  }catch(e){document.getElementById('si-res').innerHTML=`<div class="alert al-danger">${e.message}</div>`;}
+}
+
+/* modals */
+function cm(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+/* ─────── SERVICE REQUESTS ─────── */
+
+function srSeverityBadge(sev) {
+  const map = {
+    CRITICAL: 'background:rgba(184,40,40,0.15);color:#b82828;border:1px solid rgba(184,40,40,0.3)',
+    HIGH:     'background:rgba(196,125,42,0.15);color:#c47d2a;border:1px solid rgba(196,125,42,0.3)',
+    MEDIUM:   'background:rgba(26,79,168,0.12);color:#1a4fa8;border:1px solid rgba(26,79,168,0.25)',
+    LOW:      'background:rgba(120,90,50,0.1);color:#7a6555;border:1px solid rgba(120,90,50,0.2)',
+  };
+  return `<span class="badge" style="${map[sev]||map.LOW}">${sev}</span>`;
+}
+
+function srStatusBadge(status) {
+  return status === 'OPEN'
+    ? `<span class="badge b-pending">OPEN</span>`
+    : `<span class="badge b-active">CLOSED</span>`;
+}
+
+async function createSR() {
+  const query = document.getElementById('sr-query').value.trim();
+  if (!query) { toast('Please enter your query', 'error'); return; }
+
+  const rb = document.getElementById('sr-create-res');
+  rb.className = 'rbox show';
+  rb.innerHTML = '<div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div><span style="margin-left:6px">Raising SR…</span></div>';
+
+  try {
+    const d = await api(`/sr/create`, 'POST', { query });
+
+    rb.innerHTML = `
+      <div class="alert al-ok" style="margin-bottom:12px">✅ Service Request raised successfully!</div>
+      <div class="rrow"><span class="rk">SR ID</span><span class="rv" style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--amber)">${d.srId}</span></div>
+      <div class="rrow"><span class="rk">User Query</span><span class="rv" style="max-width:55%;text-align:right;font-size:12px;line-height:1.4">${d.userQuery}</span></div>
+      <div class="rrow"><span class="rk">Description</span><span class="rv" style="max-width:55%;text-align:right;font-size:12px;line-height:1.4">${d.description}</span></div>
+      <div class="rrow"><span class="rk">Severity</span><span class="rv">${srSeverityBadge(d.severity)}</span></div>
+      <div class="rrow"><span class="rk">Status</span><span class="rv">${srStatusBadge(d.status)}</span></div>
+      <div class="rrow"><span class="rk">Creation Date</span><span class="rv">${d.creationDate}</span></div>
+      <div class="rrow"><span class="rk">Creation Time</span><span class="rv">${d.creationTime}</span></div>
+    `;
+
+    document.getElementById('sr-query').value = '';
+    document.getElementById('sr-close-id').value = d.srId; // auto-fill close box
+    toast(`SR ${d.srId} raised!`, 'success');
+
+    // Update red pill if there are open SRs
+    document.getElementById('sr-pill').style.display = 'inline';
+    loadSRList();
+  } catch(e) {
+    rb.innerHTML = `<div class="alert al-danger">❌ ${e.message}</div>`;
+    toast(e.message, 'error');
+  }
+}
+
+async function closeSR() {
+  const srId   = document.getElementById('sr-close-id').value.trim();
+  const remarks = document.getElementById('sr-close-remarks').value.trim();
+  if (!srId) { toast('Enter an SR ID', 'error'); return; }
+
+  const rb = document.getElementById('sr-close-res');
+  rb.className = 'rbox show';
+  rb.innerHTML = '<div class="loading"><div class="ld"></div><div class="ld"></div><div class="ld"></div><span style="margin-left:6px">Closing SR…</span></div>';
+
+  try {
+    const qs = remarks ? `?srId=${encodeURIComponent(srId)}&remarks=${encodeURIComponent(remarks)}` : `?srId=${encodeURIComponent(srId)}`;
+    const d = await api(`/sr/close${qs}`, 'GET');
+
+    rb.innerHTML = `
+      <div class="alert al-ok" style="margin-bottom:12px">✅ Service Request closed successfully!</div>
+      <div class="rrow"><span class="rk">SR ID</span><span class="rv" style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--jade)">${d.srId}</span></div>
+      <div class="rrow"><span class="rk">Status</span><span class="rv">${srStatusBadge(d.status)}</span></div>
+      <div class="rrow"><span class="rk">Closure Date</span><span class="rv green">${d.closureDate}</span></div>
+      <div class="rrow"><span class="rk">Closure Time</span><span class="rv green">${d.closureTime}</span></div>
+      <div class="rrow"><span class="rk">Remarks</span><span class="rv" style="font-size:12px">${d.remarks}</span></div>
+    `;
+
+    document.getElementById('sr-close-id').value    = '';
+    document.getElementById('sr-close-remarks').value = '';
+    toast(`SR ${d.srId} closed!`, 'success');
+    loadSRList();
+  } catch(e) {
+    rb.innerHTML = `<div class="alert al-danger">❌ ${e.message}</div>`;
+    toast(e.message, 'error');
+  }
+}
+
+let currentSRFilter = '';
+
+async function loadSRList(status = currentSRFilter) {
+  currentSRFilter = status;
+  const el = document.getElementById('sr-list-res');
+  if (!el) return;
+  ld('sr-list-res');
+
+  // Highlight active filter button
+  ['sf-all','sf-open','sf-closed'].forEach(id => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.style.background    = 'rgba(255,255,255,0.45)';
+    btn.style.color         = 'var(--ink3)';
+    btn.style.borderColor   = 'rgba(255,255,255,0.7)';
+  });
+  const activeId = status === 'OPEN' ? 'sf-open' : status === 'CLOSED' ? 'sf-closed' : 'sf-all';
+  const activeBtn = document.getElementById(activeId);
+  if (activeBtn) {
+    activeBtn.style.background  = 'linear-gradient(135deg,rgba(232,150,31,0.85),rgba(196,125,42,0.75))';
+    activeBtn.style.color       = '#fff';
+    activeBtn.style.borderColor = 'rgba(255,200,100,0.4)';
+  }
+
+  try {
+    const qs = status ? `?status=${status}` : '';
+    const d  = await api(`/sr${qs}`);
+
+    const openCount = d.srs.filter(s => s.status === 'OPEN').length;
+    document.getElementById('sr-pill').style.display = openCount > 0 ? 'inline' : 'none';
+
+    if (d.srs.length === 0) {
+      el.innerHTML = `<div class="empty"><div class="ei">🎫</div><p>${status ? `No ${status} service requests` : 'No service requests yet. Raise one above.'}</p></div>`;
+      return;
+    }
+
+    const rows = d.srs.map(sr => `
+      <tr>
+        <td style="font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;color:var(--amber)">${sr.srId}</td>
+        <td style="max-width:280px">
+          <div class="pr" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px" title="${sr.userQuery}">${sr.userQuery}</div>
+        </td>
+        <td>${srSeverityBadge(sr.severity)}</td>
+        <td>${srStatusBadge(sr.status)}</td>
+        <td>
+          <div style="font-size:12.5px;font-weight:500;color:var(--ink2)">${sr.creationDate}</div>
+          <div class="sb">${sr.creationTime}</div>
+        </td>
+        <td>
+          ${sr.closureDate
+            ? `<div style="font-size:12.5px;font-weight:500;color:var(--jade)">${sr.closureDate}</div><div class="sb">${sr.closureTime}</div>`
+            : `<span style="color:var(--ink4);font-size:12px">—</span>`}
+        </td>
+        <td>
+          ${sr.status === 'OPEN'
+            ? `<button class="btn btn-glass btn-sm" onclick="quickCloseSR('${sr.srId}')">Close</button>`
+            : `<span style="color:var(--ink4);font-size:11px">Closed</span>`}
+        </td>
+      </tr>
+    `).join('');
+
+    el.innerHTML = `
+      <div class="t-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SR ID</th>
+              <th>Query</th>
+              <th>Severity</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Closed</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    `;
+  } catch(e) {
+    el.innerHTML = `<div class="alert al-danger">❌ ${e.message}</div>`;
+  }
+}
+
+function filterSR(status) {
+  loadSRList(status);
+}
+
+async function quickCloseSR(srId) {
+  try {
+    await api(`/sr/close/${encodeURIComponent(srId)}`, 'GET');
+    toast(`SR ${srId} closed!`, 'success');
+    loadSRList(currentSRFilter);
+  } catch(e) {
+    toast(e.message, 'error');
+  }
+}
+
+/* ─────── LOAN OFFERS ─────── */
+
+function severityColor(tier) {
+  return { PRIME:'var(--jade)', NEAR_PRIME:'var(--cobalt)', STANDARD:'var(--amber)', SUBPRIME:'var(--crimson)' }[tier] || 'var(--ink3)';
+}
+
+function offerIcon(type) {
+  return { TOP_UP_LOAN:'⬆️', FRESH_HOME_LOAN:'🏠', BALANCE_TRANSFER:'🔄', PERSONAL_LOAN:'💳', FRESH_PERSONAL_LOAN:'💳', LOAN_AGAINST_PROPERTY:'🏢', GOLD_LOAN:'🥇', FRESH_GOLD_LOAN:'🥇', FRESH_CAR_LOAN:'🚗', FRESH_EDUCATION_LOAN:'🎓', FRESH_BUSINESS_LOAN:'💼', TENURE_RESTRUCTURE:'🔧', FRESH_LAP:'🏢' }[type] || '🎁';
+}
+
+async function getOffers() {
+  const id = g('off-lid');
+  if (!id) { toast('Select a loan', 'error'); return; }
+  ld('off-res');
+
+  try {
+    const d = await api(`/offers/${id}`);
+    const p = d.customerProfile;
+    const tc = severityColor(d.riskTier.tier);
+
+    let html = `
+      <!-- Customer Profile Banner -->
+      <div class="glass card-pad" style="margin-bottom:18px;background:rgba(255,255,255,0.6)">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:14px">
+          <div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--ink)">${d.customerName}</div>
+            <div style="font-size:12px;color:var(--ink4);margin-top:2px">${d.loanId} · ${d.existingLoanType.replace(/_/g,' ')}</div>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <span class="badge" style="background:rgba(255,255,255,0.6);color:${tc};border:1px solid ${tc}40;font-size:11px;padding:4px 12px">
+                ${d.riskTier.label}
+              </span>
+              <span style="font-size:12px;color:var(--ink4)">Credit Score: <strong style="color:var(--ink)">${p.estimatedCreditScore}</strong></span>
+              <span style="font-size:12px;color:var(--ink4)">On-time: <strong style="color:var(--jade)">${p.onTimePaymentRate}</strong></span>
+              <span style="font-size:12px;color:var(--ink4)">Health: <strong style="color:var(--amber)">${p.loanHealthScore}/100</strong></span>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--ink4);margin-bottom:4px">Base Rate Offered</div>
+            <div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:${tc}">${d.baseRateOffered}</div>
+            <div style="font-size:10px;color:var(--ink4)">EBLR linked · RBI Apr 2019</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.5)">
+          <div class="ditem" style="text-align:center"><div class="dlabel">EMIs Paid</div><div class="dval" style="font-family:'Cormorant Garamond',serif;font-size:18px">${p.totalEMIsPaid}/${p.totalEMIs}</div></div>
+          <div class="ditem" style="text-align:center"><div class="dlabel">Tenure Done</div><div class="dval" style="font-family:'Cormorant Garamond',serif;font-size:18px">${p.tenureCompletionPct}%</div></div>
+          <div class="ditem" style="text-align:center"><div class="dlabel">Overdue EMIs</div><div class="dval" style="font-family:'Cormorant Garamond',serif;font-size:18px;color:${p.overdueCount>0?'var(--crimson)':'var(--jade)'}">${p.overdueCount}</div></div>
+          <div class="ditem" style="text-align:center"><div class="dlabel">Principal Repaid</div><div class="dval" style="font-size:13px">₹${(p.principalRepaid/100000).toFixed(1)}L</div></div>
+          <div class="ditem" style="text-align:center"><div class="dlabel">Foreclosing Early</div><div class="dval" style="color:${p.foreClosingEarly?'var(--amber)':'var(--jade)'}">${p.foreClosingEarly?'Yes':'No'}</div></div>
+        </div>
+      </div>
+
+      <!-- Offers count -->
+      <div style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;color:var(--ink);margin-bottom:14px">
+        ${d.totalOffersGenerated} Personalised Offer${d.totalOffersGenerated !== 1 ? 's' : ''} Generated
+      </div>
+
+      <!-- Offer Cards -->
+      <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px">
+    `;
+
+    d.offers.forEach((o, idx) => {
+      const icon = offerIcon(o.offerType);
+      const isTop = idx === 0;
+
+      html += `
+        <div class="glass card-pad" style="${isTop ? 'border:1.5px solid rgba(196,125,42,0.4);box-shadow:0 6px 24px rgba(196,125,42,0.15)' : ''}">
+          <div style="display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap">
+
+            <!-- Icon + Title -->
+            <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:200px">
+              <div style="width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.8);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">
+                ${icon}
+              </div>
+              <div>
+                ${isTop ? `<div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--amber);margin-bottom:3px">⭐ Top Recommendation</div>` : ''}
+                <div style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:700;color:var(--ink)">${o.offerTitle}</div>
+                <div style="font-size:12px;color:var(--ink4);margin-top:2px;font-style:italic">${o.tagline}</div>
+              </div>
+            </div>
+
+            <!-- Key numbers -->
+            <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center">
+              <div style="text-align:center">
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink4)">Offer Amount</div>
+                <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--ink)">₹${(o.offerAmount/100000).toFixed(1)}L</div>
+              </div>
+              <div style="text-align:center">
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink4)">Interest Rate</div>
+                <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--jade)">${o.interestRate}</div>
+              </div>
+              <div style="text-align:center">
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink4)">Tenure</div>
+                <div style="font-size:14px;font-weight:600;color:var(--ink)">${o.tenureLabel}</div>
+              </div>
+              ${o.estimatedEMI ? `
+              <div style="text-align:center;background:linear-gradient(135deg,rgba(26,122,80,0.12),rgba(45,179,122,0.08));border:1px solid rgba(26,122,80,0.2);border-radius:10px;padding:8px 14px">
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--jade)">EMI / Month</div>
+                <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;color:var(--jade)">₹${o.estimatedEMI.toLocaleString('en-IN')}</div>
+              </div>` : ''}
+            </div>
+          </div>
+
+          <!-- Benefits + RBI note -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.5)">
+            <div>
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--ink4);margin-bottom:8px">Key Benefits</div>
+              ${o.keyBenefits.map(b => `
+                <div style="display:flex;align-items:flex-start;gap:6px;font-size:12px;color:var(--ink3);margin-bottom:5px;line-height:1.4">
+                  <span style="color:var(--jade);margin-top:1px;flex-shrink:0">✓</span><span>${b}</span>
+                </div>`).join('')}
+            </div>
+            <div>
+              ${o.estimatedInterestSavings ? `
+              <div class="save-box" style="margin-bottom:10px;margin-top:0">
+                <div class="save-label">💰 Total Interest Savings</div>
+                <div class="save-amount">₹${o.estimatedInterestSavings.toLocaleString('en-IN')}</div>
+              </div>` : ''}
+              ${o.processingFee ? `
+              <div style="font-size:11px;color:var(--ink4);margin-bottom:6px">
+                <strong style="color:var(--ink3)">Processing Fee:</strong> ${o.processingFee.label} (≈ ₹${o.processingFee.amount.toLocaleString('en-IN')})
+              </div>` : ''}
+              ${o.maxLTV ? `
+              <div style="font-size:11px;color:var(--ink4);margin-bottom:6px">
+                <strong style="color:var(--ink3)">Max LTV:</strong> ${o.maxLTV}
+              </div>` : ''}
+              <div style="background:rgba(26,79,168,0.07);border:1px solid rgba(26,79,168,0.15);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--cobalt);line-height:1.4;margin-top:6px">
+                🏛 <strong>RBI:</strong> ${o.rbiNote}
+              </div>
+            </div>
+          </div>
+
+          <!-- Offer ID -->
+          <div style="margin-top:10px;font-size:10px;color:var(--ink4);display:flex;justify-content:space-between">
+            <span>Offer ID: <strong>${o.offerId}</strong></span>
+            <span>Valid for 30 days</span>
+          </div>
+        </div>
+      `;
+    });
+
+    html += `</div>`;
+
+    // Disclaimer
+    html += `
+      <div class="glass card-pad" style="background:rgba(255,248,220,0.5);border-color:rgba(196,125,42,0.25)">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--amber);margin-bottom:10px">⚖️ Important Disclaimer</div>
+        ${d.disclaimer.map(line => `
+          <div style="display:flex;gap:8px;font-size:11.5px;color:var(--ink3);margin-bottom:6px;line-height:1.5">
+            <span style="color:var(--amber);flex-shrink:0">•</span><span>${line}</span>
+          </div>`).join('')}
+        <div style="margin-top:10px;font-size:11px;color:var(--ink4)">
+          Generated: ${d.generatedAt} · RBI Repo Rate: ${d.rbiRepoRate}
+        </div>
+      </div>
+    `;
+
+    document.getElementById('off-res').innerHTML = html;
+  } catch(e) {
+    document.getElementById('off-res').innerHTML = `<div class="alert al-danger">❌ ${e.message}</div>`;
+    toast(e.message, 'error');
+  }
+}
+
+/* ─────── INIT ─────── */
+async function init(){
+  document.getElementById('cl-dt').value=new Date().toISOString().split('T')[0];
+  document.getElementById('fc-dt').value=new Date().toISOString().split('T')[0];
+
+  // rAF-throttled clock — doesn't block scroll
+  let lastTick=0;
+  function rafTick(ts){
+    if(ts-lastTick>=1000){tick();lastTick=ts;}
+    requestAnimationFrame(rafTick);
+  }
+  requestAnimationFrame(rafTick);
+
+  // Passive scroll listener on scroll-area
+  document.querySelector('.scroll-area')?.addEventListener('scroll',()=>{},{passive:true});
+
+  await chkApi();
+  await fillSelects();
+  await loadDash();
+  qCalc();calcEMI();
+}
+init();
+</script>
+</body>
+</html>
